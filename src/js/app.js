@@ -1,7 +1,7 @@
 /*
  * app.js
- * Penghubung utama. Tahap 1: memasang tombol dan mencetak input ke console.
- * Belum ada logika pengecekan.
+ * Penghubung utama. Tahap 2: deteksi mode, parse struktur artikel,
+ * lalu tampilkan tabel diagnostik sementara di Panel Hasil.
  */
 window.AC = window.AC || {};
 
@@ -10,8 +10,28 @@ window.AC = window.AC || {};
 
   function saatPeriksa() {
     var input = AC.ui.bacaInput();
-    // Tahap 1: hanya mencetak objek input + metadata ke console.
     console.log("[Artikel Checker] Input artikel:", input);
+
+    if (!input.teks || !input.teks.trim()) {
+      AC.ui.tampilkanPesan("Artikel masih kosong. Tempel teks dari tab Text WordPress terlebih dahulu.");
+      return;
+    }
+
+    try {
+      var artikel = AC.parseArtikel(input.teks, input.modeInput);
+      AC.ui.tampilkanDiagnostik(artikel);
+      console.log("[Artikel Checker] Diagnostik Tahap 2:", {
+        mode: artikel.mode,
+        jumlahKata: AC.hitungKata(artikel),
+        heading: artikel.heading.length,
+        paragraf: artikel.paragraf.length,
+        gambar: artikel.gambar.length,
+        link: artikel.link.length
+      });
+    } catch (e) {
+      console.error("[Artikel Checker] Gagal membaca artikel:", e);
+      AC.ui.tampilkanPesan("Terjadi kesalahan saat membaca artikel: " + e.message);
+    }
   }
 
   function saatKosongkan() {
@@ -31,7 +51,7 @@ window.AC = window.AC || {};
       btnKosongkan.addEventListener("click", saatKosongkan);
     }
 
-    console.log("[Artikel Checker] Siap. Tahap 1: kerangka antarmuka.");
+    console.log("[Artikel Checker] Siap. Tahap 2: wpautop dan parser struktur artikel.");
   }
 
   if (document.readyState === "loading") {

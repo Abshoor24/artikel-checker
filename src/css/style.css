@@ -327,6 +327,110 @@ body {
   font-size: 0.92rem;
 }
 
+/* ---------- Diagnostik sementara (Tahap 2) ---------- */
+.diagnostik {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.diagnostik__catatan {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--warna-teks-lembut);
+}
+
+.diagnostik__tabel {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.diagnostik__tabel th,
+.diagnostik__tabel td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--warna-garis);
+  text-align: left;
+  vertical-align: top;
+}
+
+.diagnostik__tabel th {
+  width: 48%;
+  font-weight: 600;
+  color: var(--warna-teks-lembut);
+}
+
+.diagnostik__tabel td {
+  font-variant-numeric: tabular-nums;
+}
+
+.diagnostik__subjudul {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.diagnostik__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--radius-kecil);
+  background: #fbfcff;
+}
+
+.diagnostik__heading-baris {
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+.diagnostik__label {
+  display: inline-block;
+  min-width: 26px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--warna-utama-lembut);
+  color: var(--warna-utama-gelap);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.diagnostik__kosong {
+  margin: 0;
+  color: var(--warna-teks-lembut);
+  font-size: 0.9rem;
+}
+
+.diagnostik__dokumen {
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--radius-kecil);
+  background: #fbfcff;
+  padding: 10px 12px;
+}
+
+.diagnostik__dokumen summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--warna-utama-gelap);
+}
+
+.diagnostik__kode {
+  margin: 10px 0 0;
+  padding: 12px;
+  max-height: 320px;
+  overflow: auto;
+  border-radius: var(--radius-kecil);
+  background: #101728;
+  color: #e7ecf6;
+  font-family: ui-monospace, "Cascadia Code", Consolas, "Courier New", monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 /* ---------- Footer ---------- */
 .app-footer {
   max-width: var(--lebar-maksimal);

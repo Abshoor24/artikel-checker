@@ -254,6 +254,85 @@ window.AC = window.AC || {};
     }
   }
 
+  // ---------- Tampilan hasil sementara (Tahap 2) ----------
+
+  function esc(nilai) {
+    return String(nilai).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function tampilkanPesan(pesan) {
+    if (!el.isiHasil) {
+      return;
+    }
+    el.isiHasil.className = "kosong";
+    el.isiHasil.textContent = pesan;
+  }
+
+  function tampilkanDiagnostik(artikel) {
+    if (!el.isiHasil) {
+      return;
+    }
+
+    var jumlahKata = AC.hitungKata(artikel);
+    var hitungLevel = {};
+    for (var i = 0; i < artikel.heading.length; i++) {
+      var lv = artikel.heading[i].level;
+      hitungLevel[lv] = (hitungLevel[lv] || 0) + 1;
+    }
+
+    var labelMode = artikel.mode === "wordpress-text"
+      ? "Teks WordPress (wpautop)"
+      : "HTML siap pakai";
+
+    var html = '<div class="diagnostik">';
+    html += '<p class="diagnostik__catatan">Hasil sementara Tahap 2: baru membaca struktur, belum menjalankan aturan.</p>';
+    html += '<table class="diagnostik__tabel"><tbody>';
+    html += "<tr><th>Mode input</th><td>" + esc(labelMode) + "</td></tr>";
+    html += "<tr><th>Jumlah kata</th><td>" + esc(jumlahKata) + "</td></tr>";
+    html += "<tr><th>Jumlah paragraf</th><td>" + esc(artikel.paragraf.length) + "</td></tr>";
+    html += "<tr><th>Jumlah gambar</th><td>" + esc(artikel.gambar.length) + "</td></tr>";
+    html += "<tr><th>Jumlah link</th><td>" + esc(artikel.link.length) + "</td></tr>";
+    for (var level = 1; level <= 6; level++) {
+      html += "<tr><th>Heading H" + level + "</th><td>" + esc(hitungLevel[level] || 0) + "</td></tr>";
+    }
+    html += "</tbody></table>";
+
+    html += '<h3 class="diagnostik__subjudul">Daftar heading</h3>';
+    if (artikel.heading.length) {
+      html += '<div class="diagnostik__heading">';
+      for (var j = 0; j < artikel.heading.length; j++) {
+        var h = artikel.heading[j];
+        var menjorok = (h.level - 1) * 16;
+        var nomor = h.noUrut !== null ? h.noUrut + ". " : "";
+        html +=
+          '<div class="diagnostik__heading-baris" style="padding-left:' + menjorok + 'px">' +
+          '<span class="diagnostik__label">H' + h.level + "</span> " +
+          esc(nomor + h.teks) +
+          "</div>";
+      }
+      html += "</div>";
+    } else {
+      html += '<p class="diagnostik__kosong">Tidak ada heading.</p>';
+    }
+
+    html +=
+      '<details class="diagnostik__dokumen">' +
+      "<summary>Lihat HTML hasil wpautop</summary>" +
+      '<pre class="diagnostik__kode"></pre>' +
+      "</details>";
+    html += "</div>";
+
+    el.isiHasil.className = "";
+    el.isiHasil.innerHTML = html;
+
+    var kode = el.isiHasil.querySelector(".diagnostik__kode");
+    if (kode) {
+      kode.textContent = artikel.htmlAkhir;
+    }
+  }
+
   // ---------- Inisialisasi ----------
 
   function init() {
@@ -269,6 +348,8 @@ window.AC = window.AC || {};
     init: init,
     bacaInput: bacaInput,
     kosongkanArtikel: kosongkanArtikel,
-    terapkanVariabelCss: terapkanVariabelCss
+    terapkanVariabelCss: terapkanVariabelCss,
+    tampilkanPesan: tampilkanPesan,
+    tampilkanDiagnostik: tampilkanDiagnostik
   };
 })();
