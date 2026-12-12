@@ -1,0 +1,24 @@
+# Sistem operasi
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# Node (hanya untuk alat bantu uji, bukan bagian aplikasi)
+node_modules/
+npm-debug.log*
+
+# Rahasia dan lokal
+.env
+.env.*
+*.pem
+*.key
+
+# Berkas sementara
+*.log
+*.tmp
+tmp/
