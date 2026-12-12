@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Artikel Checker Rumah Mesin</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/article-preview.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header__inner">
+      <h1 class="app-header__judul">Artikel Checker Rumah Mesin</h1>
+      <p class="app-header__petunjuk">
+        Tempel artikel dari tab "Text" WordPress, isi data artikel, lalu klik "Periksa Artikel".
+      </p>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- KOLOM KIRI: INPUT -->
+    <section class="kolom kolom--input" aria-label="Input artikel dan data">
+
+      <!-- Panel Input Artikel -->
+      <section class="panel" id="panel-input">
+        <h2 class="panel__judul">Input Artikel</h2>
+        <div class="panel__isi">
+          <div class="field">
+            <label class="label" for="mode-input">Mode input</label>
+            <select id="mode-input" class="input">
+              <option value="otomatis">Otomatis</option>
+              <option value="teks-wordpress">Teks WordPress (tab Text)</option>
+              <option value="html-siap">HTML siap pakai</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="label" for="teks-artikel">Isi artikel</label>
+            <textarea
+              id="teks-artikel"
+              class="textarea textarea--besar"
+              placeholder="Tempel isi artikel dari tab &quot;Text&quot; WordPress di sini..."
+              spellcheck="false"
+            ></textarea>
+          </div>
+
+          <div class="tombol-baris">
+            <button type="button" id="btn-periksa" class="tombol tombol--utama">Periksa Artikel</button>
+            <button type="button" id="btn-kosongkan" class="tombol tombol--sekunder">Kosongkan</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel Data Artikel -->
+      <section class="panel" id="panel-metadata">
+        <h2 class="panel__judul">Data Artikel</h2>
+        <div class="panel__isi">
+          <div class="form-grid">
+            <div class="field">
+              <label class="label" for="meta-keyword">Keyword</label>
+              <input id="meta-keyword" class="input" type="text" placeholder="contoh: kelebihan mesin perontok padi" />
+            </div>
+
+            <div class="field">
+              <label class="label" for="meta-nama-mesin">Nama Mesin</label>
+              <input id="meta-nama-mesin" class="input" type="text" placeholder="contoh: Mesin Perontok Padi" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="label" for="meta-internal-link">Internal Link 1 (URL produk)</label>
+            <input id="meta-internal-link" class="input" type="url" placeholder="https://www.rumahmesin.com/..." />
+          </div>
+
+          <div class="field">
+            <label class="label" for="meta-tag">Tag (pisahkan dengan koma atau baris baru)</label>
+            <textarea
+              id="meta-tag"
+              class="textarea"
+              rows="4"
+              placeholder="mesin perontok padi, kelebihan mesin perontok padi, ..."
+              spellcheck="false"
+            ></textarea>
+          </div>
+
+          <fieldset class="fieldset">
+            <legend class="label">Kategori</legend>
+            <div class="checkbox-baris">
+              <label class="checkbox">
+                <input type="checkbox" id="meta-kategori-proses" />
+                <span>Proses</span>
+              </label>
+              <label class="checkbox">
+                <input type="checkbox" id="meta-kategori-wawasan" />
+                <span>Wawasan Produk</span>
+              </label>
+            </div>
+            <input
+              id="meta-kategori-lain"
+              class="input"
+              type="text"
+              placeholder="Kategori lain (opsional, pisahkan dengan koma)"
+            />
+          </fieldset>
+
+          <div class="form-grid">
+            <div class="field">
+              <label class="label" for="meta-gambar-unggulan">Gambar Unggulan (nama file atau URL)</label>
+              <input id="meta-gambar-unggulan" class="input" type="text" placeholder="foto-mesin.jpg" />
+            </div>
+            <div class="field">
+              <label class="label" for="meta-caption-unggulan">Caption/Alt Gambar Unggulan</label>
+              <input id="meta-caption-unggulan" class="input" type="text" placeholder="sama dengan keyword" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Area Unggah Gambar -->
+      <section class="panel" id="panel-gambar">
+        <h2 class="panel__judul">Gambar Artikel</h2>
+        <div class="panel__isi">
+          <div class="dropzone" id="dropzone-gambar">
+            <svg
+              class="dropzone__ikon"
+              width="34"
+              height="34"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 16V4" />
+              <path d="M7 9l5-5 5 5" />
+              <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+            </svg>
+            <p class="dropzone__teks">Seret file gambar ke sini</p>
+            <p class="dropzone__catatan">Pemeriksaan ukuran gambar (maks 150KB) akan aktif pada Tahap 6.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel Pengaturan -->
+      <section class="panel" id="panel-pengaturan">
+        <button
+          type="button"
+          class="panel__toggle"
+          id="toggle-pengaturan"
+          aria-expanded="true"
+          aria-controls="isi-pengaturan"
+        >
+          <span>Pengaturan</span>
+          <span class="panel__toggle-ikon" aria-hidden="true">▾</span>
+        </button>
+        <div class="panel__isi" id="isi-pengaturan">
+          <p class="catatan-kecil">
+            Nilai ini memengaruhi pengukuran baris. Samakan dengan tampilan website asli.
+          </p>
+          <div class="form-grid">
+            <div class="field">
+              <label class="label" for="set-lebar-desktop">Lebar kolom desktop (px)</label>
+              <input id="set-lebar-desktop" class="input" type="number" min="200" step="10" />
+            </div>
+            <div class="field">
+              <label class="label" for="set-lebar-hp">Lebar kolom HP (px)</label>
+              <input id="set-lebar-hp" class="input" type="number" min="200" step="10" />
+            </div>
+            <div class="field">
+              <label class="label" for="set-ukuran-font">Ukuran font (px)</label>
+              <input id="set-ukuran-font" class="input" type="number" min="10" step="1" />
+            </div>
+            <div class="field">
+              <label class="label" for="set-line-height">Line-height</label>
+              <input id="set-line-height" class="input" type="number" min="1" step="0.1" />
+            </div>
+          </div>
+          <div class="field">
+            <label class="label" for="set-jenis-font">Jenis font</label>
+            <input id="set-jenis-font" class="input" type="text" />
+          </div>
+          <div class="tombol-baris">
+            <button type="button" id="btn-reset-pengaturan" class="tombol tombol--sekunder">
+              Kembalikan Default
+            </button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- KOLOM KANAN: HASIL -->
+    <section class="kolom kolom--hasil" aria-label="Hasil pemeriksaan dan pratinjau">
+      <section class="panel" id="panel-hasil">
+        <h2 class="panel__judul">Hasil Pemeriksaan</h2>
+        <div class="panel__isi">
+          <div id="isi-hasil" class="kosong">Belum ada hasil</div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-pratinjau">
+        <h2 class="panel__judul">Pratinjau Artikel</h2>
+        <div class="panel__isi">
+          <div id="isi-pratinjau" class="kosong">
+            Pratinjau hasil render akan tampil di sini.
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>Semua proses berjalan di browser. Tidak ada artikel yang dikirim ke mana pun.</p>
+  </footer>
+
+  <!-- Urutan script harus tetap: config -> wpautop -> parser -> lineMeasure -> aturan -> registri -> ui -> app -->
+  <script src="js/config.js"></script>
+  <script src="js/wpautop.js"></script>
+  <script src="js/parser.js"></script>
+  <script src="js/lineMeasure.js"></script>
+
+  <script src="js/rules/s01-jumlah-kata.js"></script>
+  <script src="js/rules/s02-paragraf-heading.js"></script>
+  <script src="js/rules/s03-heading-3-numbering.js"></script>
+  <script src="js/rules/s04-isi-paragraf.js"></script>
+  <script src="js/rules/s05-struktur-konten.js"></script>
+  <script src="js/rules/s06-call-to-action.js"></script>
+  <script src="js/rules/s07-anchor-text-1.js"></script>
+  <script src="js/rules/s08-anchor-text-2.js"></script>
+  <script src="js/rules/s09-tag.js"></script>
+  <script src="js/rules/s10-kategori.js"></script>
+  <script src="js/rules/s11-gambar-konten.js"></script>
+  <script src="js/rules/s12-gambar-unggulan.js"></script>
+  <script src="js/rules/s13-gambar-bawah-h2.js"></script>
+  <script src="js/rules/revisi-baku.js"></script>
+  <script src="js/rules/revisi-artikel.js"></script>
+
+  <script src="js/rules/index.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

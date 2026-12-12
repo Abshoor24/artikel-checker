@@ -1,0 +1,370 @@
+/*
+ * style.css
+ * Gaya antarmuka Artikel Checker Rumah Mesin.
+ * Tanpa library. Memakai CSS variables agar mudah diubah.
+ */
+
+:root {
+  /* Warna antarmuka */
+  --warna-bg: #f3f5fb;
+  --warna-permukaan: #ffffff;
+  --warna-garis: #e1e6f0;
+  --warna-teks: #1e2633;
+  --warna-teks-lembut: #5c6676;
+  --warna-utama: #1b6ef3;
+  --warna-utama-gelap: #1257c9;
+  --warna-utama-lembut: #e8f0fe;
+  --warna-sukses: #1a9e55;
+  --warna-gagal: #d13b3b;
+  --warna-peringatan: #c98600;
+
+  /* Bentuk dan jarak */
+  --radius: 14px;
+  --radius-kecil: 9px;
+  --bayang: 0 10px 30px rgba(24, 39, 75, 0.08);
+  --bayang-kecil: 0 2px 8px rgba(24, 39, 75, 0.06);
+  --jarak: 18px;
+  --lebar-maksimal: 1240px;
+
+  /* Variabel artikel (diatur ulang oleh ui.js dari panel Pengaturan) */
+  --lebar-artikel-desktop: 700px;
+  --lebar-artikel-hp: 340px;
+  --font-artikel: system-ui, Arial, sans-serif;
+  --ukuran-font-artikel: 16px;
+  --line-height-artikel: 1.7;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--warna-bg);
+  color: var(--warna-teks);
+  font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* ---------- Header ---------- */
+.app-header {
+  background: linear-gradient(135deg, #1450b8 0%, #1b6ef3 55%, #3f8bff 100%);
+  color: #ffffff;
+  box-shadow: var(--bayang-kecil);
+}
+
+.app-header__inner {
+  max-width: var(--lebar-maksimal);
+  margin: 0 auto;
+  padding: 22px 24px;
+}
+
+.app-header__judul {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+  letter-spacing: 0.2px;
+}
+
+.app-header__petunjuk {
+  margin: 0;
+  font-size: 0.92rem;
+  opacity: 0.92;
+}
+
+/* ---------- Tata letak utama ---------- */
+.app-main {
+  max-width: var(--lebar-maksimal);
+  margin: 0 auto;
+  padding: var(--jarak) 24px 32px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: var(--jarak);
+  align-items: start;
+}
+
+.kolom {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jarak);
+  min-width: 0;
+}
+
+/* ---------- Panel ---------- */
+.panel {
+  background: var(--warna-permukaan);
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--radius);
+  box-shadow: var(--bayang);
+  overflow: hidden;
+}
+
+.panel__judul {
+  margin: 0;
+  padding: 14px 18px;
+  font-size: 1.02rem;
+  font-weight: 700;
+  border-bottom: 1px solid var(--warna-garis);
+  background: #fbfcff;
+}
+
+.panel__isi {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.panel__toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border: 0;
+  background: #fbfcff;
+  font: inherit;
+  font-weight: 700;
+  color: var(--warna-teks);
+  cursor: pointer;
+}
+
+.panel__toggle:hover {
+  background: var(--warna-utama-lembut);
+}
+
+.panel__toggle-ikon {
+  transition: transform 0.18s ease;
+}
+
+.panel__toggle[aria-expanded="false"] .panel__toggle-ikon {
+  transform: rotate(-90deg);
+}
+
+/* ---------- Form ---------- */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--warna-teks-lembut);
+}
+
+.input,
+.textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--radius-kecil);
+  background: #ffffff;
+  color: var(--warna-teks);
+  font: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.input:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--warna-utama);
+  box-shadow: 0 0 0 3px rgba(27, 110, 243, 0.18);
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 96px;
+}
+
+.textarea--besar {
+  min-height: 280px;
+  font-family: ui-monospace, "Cascadia Code", Consolas, "Courier New", monospace;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--radius-kecil);
+  background: #fbfcff;
+}
+
+.fieldset .label {
+  padding: 0 4px;
+}
+
+.checkbox-baris {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.checkbox input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--warna-utama);
+  cursor: pointer;
+}
+
+/* ---------- Tombol ---------- */
+.tombol-baris {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tombol {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-kecil);
+  padding: 11px 20px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+}
+
+.tombol:active {
+  transform: translateY(1px);
+}
+
+.tombol--utama {
+  background: var(--warna-utama);
+  color: #ffffff;
+}
+
+.tombol--utama:hover {
+  background: var(--warna-utama-gelap);
+}
+
+.tombol--sekunder {
+  background: #ffffff;
+  color: var(--warna-teks);
+  border-color: var(--warna-garis);
+}
+
+.tombol--sekunder:hover {
+  background: var(--warna-utama-lembut);
+  border-color: var(--warna-utama);
+  color: var(--warna-utama-gelap);
+}
+
+/* ---------- Dropzone gambar ---------- */
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 26px 18px;
+  border: 2px dashed #c3cfe4;
+  border-radius: var(--radius-kecil);
+  background: #f8faff;
+  text-align: center;
+  color: var(--warna-teks-lembut);
+}
+
+.dropzone__ikon {
+  color: var(--warna-utama);
+}
+
+.dropzone__teks {
+  margin: 0;
+  font-weight: 600;
+  color: var(--warna-teks);
+}
+
+.dropzone__catatan {
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+/* ---------- Teks kecil dan keadaan kosong ---------- */
+.catatan-kecil {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--warna-teks-lembut);
+}
+
+.kosong {
+  padding: 22px 16px;
+  border-radius: var(--radius-kecil);
+  background: #f8faff;
+  border: 1px dashed var(--warna-garis);
+  color: var(--warna-teks-lembut);
+  text-align: center;
+  font-size: 0.92rem;
+}
+
+/* ---------- Footer ---------- */
+.app-footer {
+  max-width: var(--lebar-maksimal);
+  margin: 0 auto;
+  padding: 0 24px 28px;
+  color: var(--warna-teks-lembut);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+/* ---------- Responsif ---------- */
+@media (max-width: 960px) {
+  .app-main {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 620px) {
+  .app-header__inner,
+  .app-main,
+  .app-footer {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .app-header__judul {
+    font-size: 1.25rem;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .panel__isi {
+    padding: 14px;
+  }
+
+  .tombol {
+    flex: 1 1 auto;
+  }
+}

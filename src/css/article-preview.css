@@ -1,0 +1,96 @@
+/*
+ * article-preview.css
+ * Gaya pratinjau artikel. Meniru tampilan kolom artikel website.
+ * Lebar dan font diambil dari CSS variables yang diatur ui.js (panel Pengaturan).
+ */
+
+.pratinjau-artikel {
+  width: 100%;
+  max-width: var(--lebar-artikel-desktop);
+  margin: 0 auto;
+  font-family: var(--font-artikel);
+  font-size: var(--ukuran-font-artikel);
+  line-height: var(--line-height-artikel);
+  color: #1e2633;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.pratinjau-artikel h1,
+.pratinjau-artikel h2,
+.pratinjau-artikel h3,
+.pratinjau-artikel h4 {
+  line-height: 1.3;
+  color: #141a24;
+}
+
+.pratinjau-artikel h2 {
+  margin: 1.4em 0 0.5em;
+  font-size: 1.35em;
+}
+
+.pratinjau-artikel h3 {
+  margin: 1.2em 0 0.4em;
+  font-size: 1.15em;
+}
+
+.pratinjau-artikel p {
+  margin: 0 0 0.9em;
+}
+
+.pratinjau-artikel ul,
+.pratinjau-artikel ol {
+  margin: 0 0 0.9em 1.3em;
+  padding: 0;
+}
+
+.pratinjau-artikel li {
+  margin-bottom: 0.35em;
+}
+
+.pratinjau-artikel img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.pratinjau-artikel figure {
+  margin: 0 0 1em;
+}
+
+.pratinjau-artikel figcaption {
+  font-size: 0.82em;
+  color: #5c6676;
+  text-align: center;
+  margin-top: 0.35em;
+}
+
+.pratinjau-artikel a {
+  color: var(--warna-utama, #1b6ef3);
+  text-decoration: underline;
+}
+
+.pratinjau-artikel blockquote {
+  margin: 0 0 1em;
+  padding: 0.4em 1em;
+  border-left: 3px solid #d5deee;
+  color: #4a5464;
+}
+
+.pratinjau-artikel table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1em;
+}
+
+.pratinjau-artikel th,
+.pratinjau-artikel td {
+  border: 1px solid #e1e6f0;
+  padding: 6px 8px;
+  text-align: left;
+}
+
+/* Tampilan pratinjau ukuran HP (dipakai Tahap 3) */
+.pratinjau-artikel--hp {
+  max-width: var(--lebar-artikel-hp);
+}
