@@ -29,7 +29,7 @@ window.AC = window.AC || {};
       .then(function (hasil) {
         var hasilAturan = AC.runAllRules(artikelTerakhir, metaTerakhir || {}, AC.config, hasil);
         AC.ui.tampilkanHasil(artikelTerakhir, hasil, hasilAturan, metaTerakhir || {}, opsi);
-        console.log("[Artikel Checker] Hasil Tahap 6:", {
+        console.log("[Artikel Checker] Hasil pemeriksaan:", {
           lebarDesktop: hasil.lebarDesktop,
           lebarHP: hasil.lebarHP,
           aturan: hitungStatus(hasilAturan)
@@ -37,13 +37,16 @@ window.AC = window.AC || {};
       })
       .catch(function (e) {
         console.error("[Artikel Checker] Gagal memeriksa artikel:", e);
-        AC.ui.tampilkanPesan("Terjadi kesalahan saat memeriksa artikel: " + e.message);
+        AC.ui.tampilkanPesan(
+          "Terjadi kesalahan saat mengukur atau memeriksa artikel. " +
+          "Pastikan teks tidak rusak, lalu coba lagi. Detail: " +
+          (e && e.message ? e.message : e)
+        );
       });
   }
 
   function saatPeriksa() {
     var input = AC.ui.bacaInput();
-    console.log("[Artikel Checker] Input artikel:", input);
 
     if (!input.teks || !input.teks.trim()) {
       artikelTerakhir = null;
@@ -68,7 +71,10 @@ window.AC = window.AC || {};
       console.error("[Artikel Checker] Gagal membaca artikel:", e);
       artikelTerakhir = null;
       metaTerakhir = null;
-      AC.ui.tampilkanPesan("Terjadi kesalahan saat membaca artikel: " + e.message);
+      AC.ui.tampilkanPesan(
+        "Artikel tidak dapat dibaca. Periksa format teks WordPress atau HTML, " +
+        "lalu coba lagi. Detail: " + (e && e.message ? e.message : e)
+      );
     }
   }
 
@@ -156,7 +162,7 @@ window.AC = window.AC || {};
       AC.ui.onGambarBerubah(saatGambarBerubah);
     }
 
-    console.log("[Artikel Checker] Siap. Tahap 6: gambar, laporan, dan riwayat.");
+    console.log("[Artikel Checker] Siap digunakan.");
   }
 
   if (document.readyState === "loading") {

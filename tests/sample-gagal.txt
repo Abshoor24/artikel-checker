@@ -1,0 +1,51 @@
+<h2>Kelebihan Mesin Perontok Padi</h2>
+
+<p>Paragraf ini sengaja dibuat sangat singkat.</p>
+
+<h3>Poin Tanpa Nomor</h3>
+
+<p>Penjelasan singkat untuk poin pertama.</p>
+
+<figure>
+<img src="https://www.rumahmesin.com/wp-content/uploads/2026/12/gambar-salah-alt.jpg" alt="Alt Salah" />
+<figcaption>Caption Salah</figcaption>
+</figure>
+
+<h3>Poin Lain</h3>
+
+<p>Penjelasan singkat untuk poin kedua.</p>
+
+<figure>
+<img src="https://www.rumahmesin.com/wp-content/uploads/2026/12/gambar-kedua.jpg" alt="Gambar Kedua" />
+<figcaption>Caption Kedua</figcaption>
+</figure>
+
+<h2>Tips Memilih Mesin Perontok Padi</h2>
+
+<p>Paragraf pendek pertama.</p>
+
+<p>Paragraf kedua yang sangat panjang sengaja ditulis tanpa jeda agar pemeriksa baris mendeteksi masalah paragraf terlalu panjang. Isinya terus diulang dengan kalimat yang berbeda supaya jumlah baris visual melewati batas maksimal tiga koma lima baris. Pembaca mungkin merasa informasi ini terlalu padat, tetapi bagian ini memang disiapkan untuk menguji apakah alat dapat menghitung panjang paragraf dengan benar. Tambahan kalimat berikut memastikan paragraf tetap panjang ketika dirender pada lebar tujuh ratus piksel. Dengan begitu, aturan S04 seharusnya memberi status gagal pada paragraf ini, sekaligus memberi contoh saran untuk memecah paragraf menjadi beberapa bagian yang lebih mudah dibaca.</p>
+
+<p>Paragraf pendek ketiga.</p>
+
+<p>Paragraf pendek keempat.</p>
+
+<p>Baca juga panduan tambahan di <a href="https://contoh.com/panduan-mesin">situs luar</a> untuk melihat contoh tautan keluar yang tidak diizinkan.</p>
+
+<h2>Penutup</h2>
+
+<p>Bagian ini tidak memakai heading Kesimpulan yang diwajibkan, sehingga struktur artikel tidak lengkap.</p>
+
+<h2>Rekomendasi Mesin Perontok Padi</h2>
+
+<p>Heading rekomendasi ini sengaja dibuat sebagai H2, bukan H3, dan tidak diberi gambar mesin.</p>
+
+<p>Paragraf kedua membuat jumlah paragraf CTA tidak sesuai ketentuan karena seharusnya hanya satu paragraf.</p>
+
+<h3>Video Mesin Perontok Padi</h3>
+
+<p>Bagian video tidak memiliki tautan YouTube di bawah heading.</p>
+
+<h4>Sub Video Tambahan</h4>
+
+<p>Sub-heading ini sengaja diletakkan di bawah heading video untuk menguji aturan heading penutup.</p>

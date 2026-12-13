@@ -10,6 +10,10 @@ window.AC = window.AC || {};
 
   // Nilai bawaan (tidak pernah diubah). Dipakai tombol "Kembalikan Default".
   var bawaan = {
+    // --- Identitas rilis ---
+    versi: "1.0.0",
+    tanggalBuild: "13 Desember 2026",
+
     // --- Pengukuran baris visual (S04, R02) ---
     lebarKolom: {
       desktop: 700, // lebar kolom artikel di layar lebar (piksel)

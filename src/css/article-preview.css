@@ -60,6 +60,18 @@
   border-radius: 8px;
 }
 
+.pratinjau-artikel img.gambar-pratinjau--luar {
+  display: inline-block;
+  min-width: 120px;
+  min-height: 40px;
+  padding: 8px;
+  border: 1px dashed #c3cfe4;
+  background: #f8faff;
+  color: #5c6676;
+  font-size: 0.8em;
+  line-height: 1.35;
+}
+
 .pratinjau-artikel figure {
   margin: 0 0 1em;
 }

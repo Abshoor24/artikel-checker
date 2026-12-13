@@ -189,6 +189,15 @@ body {
   box-shadow: 0 0 0 3px rgba(27, 110, 243, 0.18);
 }
 
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible,
+.tombol--file:focus-within {
+  outline: 3px solid #0b4bb3;
+  outline-offset: 2px;
+}
+
 .textarea {
   resize: vertical;
   min-height: 96px;
@@ -407,7 +416,7 @@ body {
   font-size: 0.92rem;
 }
 
-/* ---------- Diagnostik sementara (Tahap 2) ---------- */
+/* ---------- Diagnostik ---------- */
 .diagnostik {
   display: flex;
   flex-direction: column;

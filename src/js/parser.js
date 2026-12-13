@@ -13,6 +13,7 @@ window.AC = window.AC || {};
 
   function teksRapi(node) {
     return String(node && node.textContent ? node.textContent : "")
+      .replace(/[\u200B-\u200D\uFEFF]/g, "")
       .replace(/\s+/g, " ")
       .trim();
   }
@@ -49,6 +50,27 @@ window.AC = window.AC || {};
       // biarkan nama apa adanya bila decoding gagal
     }
     return nama;
+  }
+
+  function srcDariSrcset(srcset) {
+    var kandidat = String(srcset || "").split(",")[0].trim().split(/\s+/)[0];
+    return kandidat || "";
+  }
+
+  function sumberGambar(img) {
+    var src = String(img.getAttribute("src") || "").trim();
+    var lazy = String(img.getAttribute("data-src") || img.getAttribute("data-lazy-src") || "").trim();
+    if (src && !/^data:/i.test(src)) {
+      return src;
+    }
+    if (lazy) {
+      return lazy;
+    }
+    var dariSrcset = srcDariSrcset(img.getAttribute("srcset") || img.getAttribute("data-srcset"));
+    if (dariSrcset) {
+      return dariSrcset;
+    }
+    return src || lazy;
   }
 
   function ambilDomain(href) {
@@ -96,13 +118,17 @@ window.AC = window.AC || {};
 
   function cariKontainerBlok(el, root) {
     var cur = el;
+    var terluar = el;
     while (cur && cur !== root) {
       if (cur.tagName && TAG_KONTAINER[cur.tagName]) {
         return cur;
       }
+      terluar = cur;
       cur = cur.parentElement;
     }
-    return el;
+    // Gambar bisa dibungkus <a>, <picture>, atau <span>. Pakai pembungkus
+    // terluar untuk membandingkan posisi dengan heading sebelumnya.
+    return terluar || el;
   }
 
   function adalahElemenKosong(el) {
@@ -264,7 +290,10 @@ window.AC = window.AC || {};
     if (mode === "wordpress-text" || mode === "html") {
       return mode;
     }
-    return AC.deteksiMode(teks);
+    // Mode otomatis tetap memakai wpautop meski sudah ada <p>. Dengan begitu
+    // teks lepas pada input campuran (sebagian ber-tag, sebagian tidak) tetap
+    // menjadi paragraf dan tidak hilang dari pemeriksaan.
+    return AC.deteksiMode(teks) === "html" ? "html-campuran" : "wordpress-text";
   }
 
   function parseArtikel(teks, mode) {
@@ -273,7 +302,8 @@ window.AC = window.AC || {};
 
     // Shortcode caption diubah lebih dulu agar terbaca sebagai <figure>.
     var teksSiap = AC.ubahShortcodeCaption(masukan);
-    var htmlAkhir = modeEfektif === "wordpress-text" ? AC.wpautop(teksSiap) : teksSiap;
+    var perluWpautop = modeEfektif === "wordpress-text" || modeEfektif === "html-campuran";
+    var htmlAkhir = perluWpautop ? AC.wpautop(teksSiap) : teksSiap;
 
     var dokumen = new DOMParser().parseFromString(
       "<!DOCTYPE html><html><body>" + htmlAkhir + "</body></html>",
@@ -374,7 +404,7 @@ window.AC = window.AC || {};
         sectionSekarang.paragraf.push(objekP);
       } else if (tag === "img") {
         indeksGambar++;
-        var src = node.getAttribute("src") || "";
+        var src = sumberGambar(node);
         var objekImg = {
           indeks: indeksGambar,
           src: src,

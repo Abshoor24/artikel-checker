@@ -94,6 +94,30 @@ window.AC = window.AC || {};
   }
 
   // Ukur satu paragraf pada lebar tertentu. Kembalikan { n, fill, barisEfektif }.
+  function sumberLokal(nilai) {
+    return /^(data:|blob:)/i.test(String(nilai || "").trim());
+  }
+
+  function cegahMuatJaringan(root) {
+    if (!root || !root.querySelectorAll) {
+      return;
+    }
+    var daftar = root.querySelectorAll("img,iframe,embed,object,video,audio,source,track");
+    for (var i = 0; i < daftar.length; i++) {
+      var elemen = daftar[i];
+      ["src", "srcset", "data-src", "data-srcset", "poster", "data"].forEach(function (nama) {
+        var nilai = elemen.getAttribute && elemen.getAttribute(nama);
+        if (nilai && !sumberLokal(nilai)) {
+          elemen.removeAttribute(nama);
+        }
+      });
+      var gaya = elemen.getAttribute && elemen.getAttribute("style");
+      if (gaya && /url\s*\(/i.test(gaya)) {
+        elemen.removeAttribute("style");
+      }
+    }
+  }
+
   function ukurBaris(paragraf, lebarPx, gaya) {
     var lebar = typeof lebarPx === "number" && lebarPx > 0 ? lebarPx : 700;
     var g = ambilGaya(gaya);
@@ -105,6 +129,7 @@ window.AC = window.AC || {};
     p.style.padding = "0";
     p.style.border = "0";
     p.innerHTML = ambilHtml(paragraf);
+    cegahMuatJaringan(p);
     k.appendChild(p);
 
     var hasil = { n: 0, fill: 0, barisEfektif: 0 };

@@ -56,6 +56,7 @@ window.AC = window.AC || {};
     el.lineHeight = $("set-line-height");
     el.jenisFont = $("set-jenis-font");
     el.btnResetPengaturan = $("btn-reset-pengaturan");
+    el.statusPengaturan = $("status-pengaturan");
 
     el.togglePengaturan = $("toggle-pengaturan");
     el.isiPengaturan = $("isi-pengaturan");
@@ -106,9 +107,29 @@ window.AC = window.AC || {};
     el.statusLaporan = $("status-laporan");
     el.daftarRiwayat = $("daftar-riwayat");
     el.btnBersihkanRiwayat = $("btn-bersihkan-riwayat");
+    el.infoVersi = $("info-versi");
+    el.infoBuild = $("info-build");
   }
 
   // ---------- Pengaturan ----------
+
+  function statusPengaturan(pesan, gagal) {
+    if (!el.statusPengaturan) {
+      return;
+    }
+    el.statusPengaturan.textContent = pesan || "";
+    el.statusPengaturan.className = "status-pesan" +
+      (pesan ? (gagal ? " status-pesan--gagal" : " status-pesan--ok") : "");
+  }
+
+  function terapkanIdentitasRilis() {
+    if (el.infoVersi) {
+      el.infoVersi.textContent = AC.config.versi || "1.0.0";
+    }
+    if (el.infoBuild) {
+      el.infoBuild.textContent = AC.config.tanggalBuild || "-";
+    }
+  }
 
   function muatPengaturan() {
     try {
@@ -141,6 +162,11 @@ window.AC = window.AC || {};
       }
     } catch (e) {
       console.warn("[Artikel Checker] Gagal memuat pengaturan:", e);
+      statusPengaturan(
+        "Pengaturan tersimpan tidak dapat dimuat. Tool memakai nilai default; " +
+        "periksa izin penyimpanan browser.",
+        true
+      );
     }
   }
 
@@ -158,8 +184,14 @@ window.AC = window.AC || {};
         }
       };
       localStorage.setItem(AC.config.kunciPenyimpanan, JSON.stringify(data));
+      statusPengaturan("", false);
     } catch (e) {
       console.warn("[Artikel Checker] Gagal menyimpan pengaturan:", e);
+      statusPengaturan(
+        "Pengaturan tidak dapat disimpan di browser ini. Pemeriksaan tetap berjalan, " +
+        "tetapi pengaturan akan kembali ke default saat halaman ditutup.",
+        true
+      );
     }
   }
 
@@ -1397,8 +1429,14 @@ window.AC = window.AC || {};
     return bagian.join("; ");
   }
 
+  function sumberLokal(nilai) {
+    return /^(data:|blob:)/i.test(String(nilai || "").trim());
+  }
+
   function sanitasiPratinjau(root) {
-    var buang = root.querySelectorAll("script,style,noscript,template,link,meta");
+    var buang = root.querySelectorAll(
+      "script,style,noscript,template,link,meta,iframe,embed,object,video,audio,source,track"
+    );
     for (var i = 0; i < buang.length; i++) {
       if (buang[i].parentNode) {
         buang[i].parentNode.removeChild(buang[i]);
@@ -1416,8 +1454,24 @@ window.AC = window.AC || {};
           elemen.removeAttribute(atribut[a].name);
           continue;
         }
-        if ((nama === "href" || nama === "src" || nama === "xlink:href") && /^\s*javascript:/i.test(nilai)) {
+        if ((nama === "href" || nama === "src" || nama === "xlink:href") &&
+            /^\s*javascript:/i.test(nilai)) {
           elemen.removeAttribute(atribut[a].name);
+          continue;
+        }
+        if (nama === "style" && /url\s*\(/i.test(nilai)) {
+          elemen.removeAttribute(atribut[a].name);
+        }
+      }
+
+      if (elemen.tagName === "IMG") {
+        var src = elemen.getAttribute("src") || "";
+        if (src && !sumberLokal(src)) {
+          elemen.removeAttribute("src");
+          elemen.classList.add("gambar-pratinjau--luar");
+        }
+        if (elemen.hasAttribute("srcset")) {
+          elemen.removeAttribute("srcset");
         }
       }
     }
@@ -1758,6 +1812,10 @@ window.AC = window.AC || {};
       return;
     }
     var daftar = AC.laporan.bacaRiwayat();
+    var kesalahan = AC.laporan.ambilKesalahan();
+    if (kesalahan) {
+      statusLaporan(kesalahan, true);
+    }
     if (el.btnBersihkanRiwayat) {
       el.btnBersihkanRiwayat.disabled = !daftar.length;
     }
@@ -2028,7 +2086,7 @@ window.AC = window.AC || {};
     var jumlahKata = AC.hitungKata(artikel);
     var labelMode = artikel.mode === "wordpress-text"
       ? "Teks WordPress (wpautop)"
-      : "HTML siap pakai";
+      : (artikel.mode === "html-campuran" ? "Otomatis campuran (wpautop)" : "HTML siap pakai");
     var cek = ringkasanCekManual(meta);
     var siap = hitung.gagal === 0 && cek.lengkap;
     var jumlahMasalah = hitung.gagal + (cek.lengkap ? 0 : cek.total - cek.terisi);
@@ -2095,6 +2153,12 @@ window.AC = window.AC || {};
       var entri = AC.laporan.buatEntriRiwayat(hasilAturan, meta, waktu);
       if (AC.laporan.simpanRiwayat(entri)) {
         renderRiwayat();
+      } else {
+        statusLaporan(
+          AC.laporan.ambilKesalahan() ||
+          "Laporan berhasil dibuat, tetapi riwayat tidak dapat disimpan.",
+          true
+        );
       }
     }
 
@@ -2160,6 +2224,7 @@ window.AC = window.AC || {};
 
   function init() {
     ambilSemuaElemen();
+    terapkanIdentitasRilis();
     muatPengaturan();
     terapkanPengaturanKeForm();
     terapkanVariabelCss();

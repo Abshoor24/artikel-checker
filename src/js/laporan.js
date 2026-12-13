@@ -9,12 +9,18 @@ window.AC = window.AC || {};
   "use strict";
 
   var KUNCI_CEK_MANUAL = ["gambar", "cta", "tag", "topik"];
-  var LABEL_CEK_MANUAL = {
-    gambar: "Gambar unggulan + watermark RM",
-    cta: "Isi CTA menarik",
-    tag: "Tag relevan",
-    topik: "Topik tidak melebar"
-  };
+  var kesalahanTerakhir = "";
+
+  function catatKesalahan(pesan, e) {
+    kesalahanTerakhir = pesan;
+    console.warn("[Artikel Checker] " + pesan, e);
+  }
+
+  function ambilKesalahan() {
+    var pesan = kesalahanTerakhir;
+    kesalahanTerakhir = "";
+    return pesan;
+  }
 
   function esc(nilai) {
     return String(nilai === undefined || nilai === null ? "" : nilai).replace(/[&<>"']/g, function (c) {
@@ -141,9 +147,16 @@ window.AC = window.AC || {};
   }
 
   function labelMode(artikel) {
-    return artikel && artikel.mode === "wordpress-text"
-      ? "Teks WordPress (wpautop)"
-      : "HTML siap pakai";
+    if (!artikel) {
+      return "HTML siap pakai";
+    }
+    if (artikel.mode === "wordpress-text") {
+      return "Teks WordPress (wpautop)";
+    }
+    if (artikel.mode === "html-campuran") {
+      return "Otomatis campuran (wpautop)";
+    }
+    return "HTML siap pakai";
   }
 
   function dataLaporan(artikel, hasilAturan, meta, hasilBaris, waktu) {
@@ -398,7 +411,11 @@ window.AC = window.AC || {};
         return entri && typeof entri === "object" && entri.waktu;
       }).slice(0, batasRiwayat());
     } catch (e) {
-      console.warn("[Artikel Checker] Gagal membaca riwayat:", e);
+      catatKesalahan(
+        "Riwayat pemeriksaan tidak dapat dibaca. Data lama diabaikan; " +
+        "periksa izin penyimpanan browser.",
+        e
+      );
       return [];
     }
   }
@@ -414,7 +431,10 @@ window.AC = window.AC || {};
       localStorage.setItem(kunciRiwayat(), JSON.stringify(daftar));
       return daftar;
     } catch (e) {
-      console.warn("[Artikel Checker] Gagal menyimpan riwayat:", e);
+      catatKesalahan(
+        "Riwayat pemeriksaan tidak dapat disimpan (penyimpanan penuh atau diblokir).",
+        e
+      );
       return null;
     }
   }
@@ -424,7 +444,7 @@ window.AC = window.AC || {};
       localStorage.removeItem(kunciRiwayat());
       return true;
     } catch (e) {
-      console.warn("[Artikel Checker] Gagal menghapus riwayat:", e);
+      catatKesalahan("Riwayat pemeriksaan tidak dapat dihapus dari penyimpanan.", e);
       return false;
     }
   }
@@ -530,6 +550,7 @@ window.AC = window.AC || {};
     simpanRiwayat: simpanRiwayat,
     hapusRiwayat: hapusRiwayat,
     riwayatTerakhir: riwayatTerakhir,
+    ambilKesalahan: ambilKesalahan,
     namaFileAman: namaFileAman,
     salinTeks: salinTeks,
     unduh: unduh
