@@ -80,7 +80,9 @@ window.AC = window.AC || {};
 
     // --- Penyimpanan ---
     kunciPenyimpanan: "artikel-checker:pengaturan",
-    kunciProfil: "artikel-checker:profil"
+    kunciProfil: "artikel-checker:profil",
+    kunciRiwayat: "artikel-checker:riwayat",
+    riwayatMaks: 10
   };
 
   // Salin dalam supaya perubahan AC.config tidak mengubah nilai bawaan.

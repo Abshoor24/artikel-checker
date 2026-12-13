@@ -21,15 +21,15 @@ window.AC = window.AC || {};
     return hitung;
   }
 
-  function ukurDanTampilkan() {
+  function ukurDanTampilkan(opsi) {
     if (!artikelTerakhir) {
       return;
     }
     AC.ukurSemuaAsync(artikelTerakhir, AC.config)
       .then(function (hasil) {
         var hasilAturan = AC.runAllRules(artikelTerakhir, metaTerakhir || {}, AC.config, hasil);
-        AC.ui.tampilkanHasil(artikelTerakhir, hasil, hasilAturan, metaTerakhir || {});
-        console.log("[Artikel Checker] Hasil Tahap 5:", {
+        AC.ui.tampilkanHasil(artikelTerakhir, hasil, hasilAturan, metaTerakhir || {}, opsi);
+        console.log("[Artikel Checker] Hasil Tahap 6:", {
           lebarDesktop: hasil.lebarDesktop,
           lebarHP: hasil.lebarHP,
           aturan: hitungStatus(hasilAturan)
@@ -59,7 +59,11 @@ window.AC = window.AC || {};
       }
       artikelTerakhir = AC.parseArtikel(input.teks, input.modeInput);
       metaTerakhir = input.metadata;
-      ukurDanTampilkan();
+      ukurDanTampilkan({
+        simpanRiwayat: true,
+        bandingkan: true,
+        waktu: new Date().toISOString()
+      });
     } catch (e) {
       console.error("[Artikel Checker] Gagal membaca artikel:", e);
       artikelTerakhir = null;
@@ -100,17 +104,47 @@ window.AC = window.AC || {};
     }, 150);
   }
 
+  function saatGambarBerubah() {
+    if (!artikelTerakhir) {
+      return;
+    }
+    var input = AC.ui.bacaInput();
+    metaTerakhir = input.metadata;
+    if (timerUkur) {
+      window.clearTimeout(timerUkur);
+    }
+    timerUkur = window.setTimeout(function () {
+      timerUkur = null;
+      ukurDanTampilkan();
+    }, 150);
+  }
+
+  function saatTombolEnter(e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+      e.preventDefault();
+      saatPeriksa();
+    }
+  }
+
   function mulai() {
     AC.ui.init();
 
     var btnPeriksa = document.getElementById("btn-periksa");
+    var btnPeriksaUlang = document.getElementById("btn-periksa-ulang");
     var btnKosongkan = document.getElementById("btn-kosongkan");
+    var teksArtikel = document.getElementById("teks-artikel");
 
     if (btnPeriksa) {
       btnPeriksa.addEventListener("click", saatPeriksa);
     }
+    if (btnPeriksaUlang) {
+      btnPeriksaUlang.addEventListener("click", saatPeriksa);
+    }
     if (btnKosongkan) {
       btnKosongkan.addEventListener("click", saatKosongkan);
+    }
+    if (teksArtikel) {
+      teksArtikel.addEventListener("keydown", saatTombolEnter);
     }
     if (AC.ui.onPengaturanBerubah) {
       AC.ui.onPengaturanBerubah(saatPengaturanBerubah);
@@ -118,8 +152,11 @@ window.AC = window.AC || {};
     if (AC.ui.onRevisiBerubah) {
       AC.ui.onRevisiBerubah(saatRevisiBerubah);
     }
+    if (AC.ui.onGambarBerubah) {
+      AC.ui.onGambarBerubah(saatGambarBerubah);
+    }
 
-    console.log("[Artikel Checker] Siap. Tahap 5: aturan tambahan per artikel.");
+    console.log("[Artikel Checker] Siap. Tahap 6: gambar, laporan, dan riwayat.");
   }
 
   if (document.readyState === "loading") {

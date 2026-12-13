@@ -11,7 +11,7 @@
 | 3 | Pengukuran baris visual | ✅ | 2026-12-13 | `feat(tahap-3)` |
 | 4 | Aturan baku (S01-S13 + R01-R07) | ✅ | 2026-12-13 | `feat(tahap-4)` |
 | 5 | Aturan tambahan per artikel | ✅ | 2026-12-13 | `feat(tahap-5)` |
-| 6 | Cek ukuran gambar, laporan, riwayat | ⬜ | | |
+| 6 | Cek ukuran gambar, laporan, riwayat | Selesai | 2026-12-13 | `feat(tahap-6)` |
 | 7 | Pengujian, panduan, rilis | ⬜ | | |
 | F2 | (Opsional) REST API + penilaian AI | ⬜ | | |
 
@@ -57,6 +57,13 @@
 - UI panel "Revisi untuk Artikel Ini": form dinamis per jenis, tambah/hapus/nonaktifkan aturan, contoh Mesin Perontok Padi (A01-A07), daftar aturan, catatan, serta hasil kelompok terpisah "Revisi artikel ini".
 - Profil artikel disimpan di `localStorage` (`artikel-checker:profil`), bisa dimuat/dihapus, diekspor/diimpor JSON; profil menyimpan metadata, aturan, dan cek manual.
 - Empat cek manual (gambar/CTA/tag/topik) wajib tercentang agar banner "Siap terbit"; ringkasan cek manual tampil di hasil. Terverifikasi: syntax 22 file JS, 29 uji aturan Edge Tahap 5, 43 uji UI Edge, regresi 29 uji aturan Tahap 4 dan 27 uji UI Tahap 4, parser 32/32, pengukuran baris, serta ekspor/impor JSON.
+
+### Tahap 6 - Cek ukuran gambar, laporan, dan riwayat (2026-12-13)
+- `laporan.js`: laporan teks/HTML ber-CSS inline, salin ke clipboard dengan fallback `execCommand`, unduh `.txt`/`.html`, dan riwayat 10 pemeriksaan terakhir di `localStorage`.
+- Panel Gambar Artikel menerima banyak file lewat drag & drop/tombol; file divalidasi, dibaca dimensinya dengan `Image` + `URL.createObjectURL` (URL dilepas), lalu metadata `{nama, ukuranKB, lebar, tinggi, tipe}` dikirim ke aturan.
+- `AC.gambarUtil` mencocokkan nama file WordPress (abaikan `-300x200`, `-scaled`, dan besar/kecil huruf); S11 kini menandai file >150KB GAGAL dengan nama/ukuran, file belum diunggah PERINGATAN, dan tanpa file DILEWATI. Jumlah gambar di luar 3-5 tetap GAGAL.
+- UI hasil menampilkan tabel gambar (pratinjau, nama, ukuran, status, heading, alt, caption), tautan kompresor, toolbar laporan, riwayat dengan selisih jumlah masalah, tombol "Periksa Ulang", Ctrl+Enter, serta lencana "Sudah diperbaiki"/"Baru".
+- Keputusan: perbandingan memakai hasil pemeriksaan eksplisit terakhir; perubahan pengaturan/revisi/unggah gambar memicu pemeriksaan ulang tanpa menyimpan riwayat. Terverifikasi: syntax 23 file JS, 35 uji Tahap 6 Edge (termasuk unggah 3 file, tabel, laporan, riwayat, diff, Ctrl+Enter), 29 uji aturan, 43 uji UI Tahap 5, 27 uji UI Tahap 4, 29 uji aturan Tahap 5, parser 32/32, dan pengukuran baris. Belum teruji: izin clipboard dan unduhan di semua browser nyata.
 
 ## Catatan Perbaikan (bug)
 <!-- Format: tanggal | tahap | gejala | akar masalah | perbaikan | commit -->

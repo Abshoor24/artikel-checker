@@ -22,6 +22,11 @@ window.AC = window.AC || {};
   var pendengarRevisi = [];
   var kunciCekManual = ["gambar", "cta", "tag", "topik"];
 
+  // Keadaan gambar, laporan, dan riwayat (Tahap 6).
+  var fileGambar = [];
+  var laporanTerakhir = null;
+  var pendengarGambar = [];
+
   function $(id) {
     return document.getElementById(id);
   }
@@ -86,6 +91,21 @@ window.AC = window.AC || {};
     el.isiPratinjau = $("isi-pratinjau");
     el.btnLebarPratinjau = $("btn-lebar-pratinjau");
     el.labelLebarPratinjau = $("label-lebar-pratinjau");
+
+    el.dropzoneGambar = $("dropzone-gambar");
+    el.btnPilihGambar = $("btn-pilih-gambar");
+    el.btnHapusGambar = $("btn-hapus-gambar");
+    el.inputGambar = $("input-gambar");
+    el.statusGambar = $("status-gambar");
+    el.daftarFileGambar = $("daftar-file-gambar");
+
+    el.alatLaporan = $("alat-laporan");
+    el.btnSalinLaporan = $("btn-salin-laporan");
+    el.btnUnduhTxt = $("btn-unduh-txt");
+    el.btnUnduhHtml = $("btn-unduh-html");
+    el.statusLaporan = $("status-laporan");
+    el.daftarRiwayat = $("daftar-riwayat");
+    el.btnBersihkanRiwayat = $("btn-bersihkan-riwayat");
   }
 
   // ---------- Pengaturan ----------
@@ -275,6 +295,8 @@ window.AC = window.AC || {};
         kategori: kategori,
         gambarUnggulan: el.gambarUnggulan ? el.gambarUnggulan.value.trim() : "",
         captionUnggulan: el.captionUnggulan ? el.captionUnggulan.value.trim() : "",
+        profilNama: el.profilNama ? el.profilNama.value.trim() : "",
+        gambarFile: daftarFileUntukMeta(),
         aturanTambahan: salinData(aturanArtikel),
         cekManual: bacaCekManual()
       },
@@ -296,6 +318,301 @@ window.AC = window.AC || {};
     if (el.teksArtikel) {
       el.teksArtikel.value = "";
       el.teksArtikel.focus();
+    }
+  }
+
+  // ---------- Gambar artikel (Tahap 6) ----------
+
+  function daftarFileUntukMeta() {
+    var hasil = [];
+    for (var i = 0; i < fileGambar.length; i++) {
+      var f = fileGambar[i];
+      hasil.push({
+        nama: f.nama,
+        ukuranKB: f.ukuranKB,
+        lebar: f.lebar,
+        tinggi: f.tinggi,
+        tipe: f.tipe
+      });
+    }
+    return hasil;
+  }
+
+  function statusGambar(pesan, gagal) {
+    if (!el.statusGambar) {
+      return;
+    }
+    el.statusGambar.textContent = pesan || "";
+    el.statusGambar.className = "status-pesan" +
+      (pesan ? (gagal ? " status-pesan--gagal" : " status-pesan--ok") : "");
+  }
+
+  function normalisasiNamaGambar(nama) {
+    if (AC.gambarUtil && AC.gambarUtil.normalisasiNamaFile) {
+      return AC.gambarUtil.normalisasiNamaFile(nama);
+    }
+    return String(nama || "").trim().toLowerCase();
+  }
+
+  function fileGambarValid(file) {
+    if (!file || !file.name) {
+      return false;
+    }
+    if (file.type && file.type.indexOf("image/") === 0) {
+      return true;
+    }
+    return /\.(jpe?g|png|gif|webp|bmp|svg|avif)$/i.test(file.name);
+  }
+
+  function bacaPratinjau(file) {
+    return new Promise(function (resolve) {
+      var pembaca = new FileReader();
+      pembaca.onload = function () {
+        resolve(String(pembaca.result || ""));
+      };
+      pembaca.onerror = function () {
+        resolve("");
+      };
+      try {
+        pembaca.readAsDataURL(file);
+      } catch (e) {
+        resolve("");
+      }
+    });
+  }
+
+  function bacaSatuFileGambar(file) {
+    return new Promise(function (resolve) {
+      var ukuranKB = file.size / 1024;
+      var tipe = file.type || "";
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      var selesai = function (lebar, tinggi) {
+        try {
+          URL.revokeObjectURL(url);
+        } catch (e) {
+          // abaikan
+        }
+        bacaPratinjau(file).then(function (pratinjau) {
+          resolve({
+            nama: file.name,
+            ukuranKB: ukuranKB,
+            lebar: lebar,
+            tinggi: tinggi,
+            tipe: tipe,
+            pratinjau: pratinjau
+          });
+        });
+      };
+      img.onload = function () {
+        selesai(img.naturalWidth || img.width || null, img.naturalHeight || img.height || null);
+      };
+      img.onerror = function () {
+        selesai(null, null);
+      };
+      img.src = url;
+    });
+  }
+
+  function tambahFileGambar(daftarFile) {
+    var masuk = [];
+    for (var i = 0; i < daftarFile.length; i++) {
+      if (fileGambarValid(daftarFile[i])) {
+        masuk.push(daftarFile[i]);
+      }
+    }
+    if (!masuk.length) {
+      statusGambar("Tidak ada file gambar yang valid.", true);
+      return;
+    }
+    statusGambar("Membaca " + masuk.length + " file gambar...", false);
+
+    Promise.all(masuk.map(bacaSatuFileGambar)).then(function (hasilBaca) {
+      var ditambah = 0;
+      var diganti = 0;
+      for (var j = 0; j < hasilBaca.length; j++) {
+        var fileBaru = hasilBaca[j];
+        if (!fileBaru) {
+          continue;
+        }
+        var kunci = normalisasiNamaGambar(fileBaru.nama);
+        var posisi = -1;
+        for (var k = 0; k < fileGambar.length; k++) {
+          if (normalisasiNamaGambar(fileGambar[k].nama) === kunci) {
+            posisi = k;
+            break;
+          }
+        }
+        if (posisi === -1) {
+          fileGambar.push(fileBaru);
+          ditambah++;
+        } else {
+          fileGambar[posisi] = fileBaru;
+          diganti++;
+        }
+      }
+      renderDaftarFileGambar();
+      beritahuPerubahanGambar();
+      var pesan = fileGambar.length + " file gambar siap diperiksa.";
+      if (diganti) {
+        pesan += " " + diganti + " file diperbarui.";
+      }
+      if (!ditambah && !diganti) {
+        pesan = "File gambar tidak berubah.";
+      }
+      statusGambar(pesan, false);
+    }).catch(function (e) {
+      statusGambar("Gagal membaca file gambar: " + e.message, true);
+    });
+  }
+
+  function renderDaftarFileGambar() {
+    if (!el.daftarFileGambar) {
+      return;
+    }
+    if (el.btnHapusGambar) {
+      el.btnHapusGambar.disabled = !fileGambar.length;
+    }
+    if (!fileGambar.length) {
+      el.daftarFileGambar.innerHTML = "";
+      return;
+    }
+    var maks = AC.config && AC.config.gambar ? AC.config.gambar.maksKB : 150;
+    var html = "";
+    for (var i = 0; i < fileGambar.length; i++) {
+      var f = fileGambar[i];
+      var besar = f.ukuranKB > maks;
+      var dimensi = f.lebar && f.tinggi ? f.lebar + "×" + f.tinggi : "dimensi tidak terbaca";
+      html += '<div class="file-gambar' + (besar ? " file-gambar--besar" : "") + '">';
+      if (f.pratinjau) {
+        html += '<img class="file-gambar__pratinjau" src="' + esc(f.pratinjau) + '" alt="" />';
+      } else {
+        html += '<span class="file-gambar__pratinjau file-gambar__pratinjau--kosong">?</span>';
+      }
+      html += '<div class="file-gambar__info">';
+      html += '<div class="file-gambar__nama">' + esc(f.nama) + "</div>";
+      html += '<div class="file-gambar__rinci">' + esc(AC.laporan.formatKB(f.ukuranKB)) +
+        " · " + esc(dimensi) +
+        (besar ? ' · <span class="file-gambar__peringatan">melebihi ' + esc(maks) + "KB</span>" : "") +
+        "</div></div>";
+      html += '<button type="button" class="tombol tombol--sekunder tombol--kecil" ' +
+        'data-hapus-gambar="' + i + '">Hapus</button>';
+      html += "</div>";
+    }
+    el.daftarFileGambar.innerHTML = html;
+  }
+
+  function hapusFileGambar(indeks) {
+    if (isNaN(indeks) || !fileGambar[indeks]) {
+      return;
+    }
+    fileGambar.splice(indeks, 1);
+    renderDaftarFileGambar();
+    beritahuPerubahanGambar();
+    statusGambar(fileGambar.length ? fileGambar.length + " file gambar siap diperiksa." : "File gambar dihapus.", false);
+  }
+
+  function hapusSemuaFileGambar() {
+    if (!fileGambar.length) {
+      return;
+    }
+    fileGambar = [];
+    renderDaftarFileGambar();
+    beritahuPerubahanGambar();
+    statusGambar("Semua file gambar dihapus.", false);
+  }
+
+  function bukaPilihGambar() {
+    if (el.inputGambar) {
+      el.inputGambar.value = "";
+      el.inputGambar.click();
+    }
+  }
+
+  function pasangPendengarGambar() {
+    if (el.btnPilihGambar) {
+      el.btnPilihGambar.addEventListener("click", function (e) {
+        e.stopPropagation();
+        bukaPilihGambar();
+      });
+    }
+    if (el.btnHapusGambar) {
+      el.btnHapusGambar.addEventListener("click", function (e) {
+        e.stopPropagation();
+        hapusSemuaFileGambar();
+      });
+    }
+    if (el.inputGambar) {
+      el.inputGambar.addEventListener("change", function (e) {
+        var files = e.target && e.target.files ? Array.prototype.slice.call(e.target.files) : [];
+        tambahFileGambar(files);
+      });
+    }
+    if (el.daftarFileGambar) {
+      el.daftarFileGambar.addEventListener("click", function (e) {
+        var tombol = e.target && e.target.closest ? e.target.closest("[data-hapus-gambar]") : null;
+        if (!tombol) {
+          return;
+        }
+        hapusFileGambar(parseInt(tombol.getAttribute("data-hapus-gambar"), 10));
+      });
+    }
+    if (!el.dropzoneGambar) {
+      return;
+    }
+    el.dropzoneGambar.addEventListener("click", function (e) {
+      if (e.target && e.target.closest && e.target.closest("button,input")) {
+        return;
+      }
+      bukaPilihGambar();
+    });
+    el.dropzoneGambar.addEventListener("keydown", function (e) {
+      if (e.target !== el.dropzoneGambar) {
+        return;
+      }
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        bukaPilihGambar();
+      }
+    });
+    ["dragenter", "dragover"].forEach(function (nama) {
+      el.dropzoneGambar.addEventListener(nama, function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        el.dropzoneGambar.classList.add("dropzone--aktif");
+      });
+    });
+    ["dragleave", "dragend"].forEach(function (nama) {
+      el.dropzoneGambar.addEventListener(nama, function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        el.dropzoneGambar.classList.remove("dropzone--aktif");
+      });
+    });
+    el.dropzoneGambar.addEventListener("drop", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      el.dropzoneGambar.classList.remove("dropzone--aktif");
+      var files = e.dataTransfer && e.dataTransfer.files
+        ? Array.prototype.slice.call(e.dataTransfer.files)
+        : [];
+      tambahFileGambar(files);
+    });
+  }
+
+  function beritahuPerubahanGambar() {
+    for (var i = 0; i < pendengarGambar.length; i++) {
+      try {
+        pendengarGambar[i]();
+      } catch (e) {
+        console.warn("[Artikel Checker] Pendengar gambar gagal:", e);
+      }
+    }
+  }
+
+  function onGambarBerubah(fn) {
+    if (typeof fn === "function") {
+      pendengarGambar.push(fn);
     }
   }
 
@@ -760,6 +1077,8 @@ window.AC = window.AC || {};
     var metadataProfil = salinData(input.metadata);
     delete metadataProfil.aturanTambahan;
     delete metadataProfil.cekManual;
+    delete metadataProfil.gambarFile;
+    delete metadataProfil.profilNama;
     var profil = {
       nama: nama,
       metadata: metadataProfil,
@@ -1000,6 +1319,8 @@ window.AC = window.AC || {};
     if (!el.isiHasil) {
       return;
     }
+    laporanTerakhir = null;
+    perbaruiAlatLaporan(false);
     el.isiHasil.className = "kosong";
     el.isiHasil.textContent = pesan;
   }
@@ -1245,6 +1566,11 @@ window.AC = window.AC || {};
       labelAturanStatus(item.status) + "</span>";
     html += '<span class="aturan-kartu__id">' + esc(item.id) + "</span>";
     html += '<span class="aturan-kartu__nama">' + esc(item.nama) + "</span>";
+    if (item.diff === "diperbaiki") {
+      html += '<span class="diff-lencana diff-lencana--diperbaiki">Sudah diperbaiki</span>';
+    } else if (item.diff === "baru") {
+      html += '<span class="diff-lencana diff-lencana--baru">Baru</span>';
+    }
     html += '<span class="aturan-kartu__ringkas">' + esc(item.ringkasan || "") + "</span>";
     if (item.catatan) {
       html += '<span class="aturan-kartu__catatan">Catatan: ' + esc(item.catatan) + "</span>";
@@ -1361,6 +1687,248 @@ window.AC = window.AC || {};
     return html;
   }
 
+  // ---------- Laporan, riwayat, dan tabel gambar (Tahap 6) ----------
+
+  function statusLaporan(pesan, gagal) {
+    if (!el.statusLaporan) {
+      return;
+    }
+    el.statusLaporan.textContent = pesan || "";
+    el.statusLaporan.className = "status-pesan" +
+      (pesan ? (gagal ? " status-pesan--gagal" : " status-pesan--ok") : "");
+  }
+
+  function perbaruiAlatLaporan(aktif) {
+    if (el.alatLaporan) {
+      el.alatLaporan.hidden = !aktif;
+    }
+    if (!aktif) {
+      statusLaporan("", false);
+    }
+  }
+
+  function petaStatusRiwayat(entri) {
+    var peta = {};
+    if (!entri || !Array.isArray(entri.aturan)) {
+      return peta;
+    }
+    for (var i = 0; i < entri.aturan.length; i++) {
+      var aturan = entri.aturan[i];
+      if (aturan && aturan.id) {
+        peta[aturan.id] = aturan.status;
+      }
+    }
+    return peta;
+  }
+
+  function hitungDiff(sebelum, hasilAturan) {
+    var diff = {};
+    var lama = petaStatusRiwayat(sebelum);
+    for (var i = 0; i < hasilAturan.length; i++) {
+      var item = hasilAturan[i];
+      if (!item || !item.id) {
+        continue;
+      }
+      var sekarang = item.status;
+      if (lama[item.id] === "gagal" && sekarang === "lulus") {
+        diff[item.id] = "diperbaiki";
+      } else if (
+        (sekarang === "gagal" || sekarang === "peringatan") &&
+        (!Object.prototype.hasOwnProperty.call(lama, item.id) ||
+          lama[item.id] === "lulus" ||
+          lama[item.id] === "lewati")
+      ) {
+        diff[item.id] = "baru";
+      }
+    }
+    return diff;
+  }
+
+  function labelDelta(nilai, nama) {
+    if (!nilai) {
+      return "";
+    }
+    var kelas = nilai < 0 ? "riwayat-delta--turun" : "riwayat-delta--naik";
+    var teks = (nilai > 0 ? "+" : "") + nilai + " " + nama;
+    return '<span class="riwayat-delta ' + kelas + '">' + esc(teks) + "</span>";
+  }
+
+  function renderRiwayat() {
+    if (!el.daftarRiwayat) {
+      return;
+    }
+    var daftar = AC.laporan.bacaRiwayat();
+    if (el.btnBersihkanRiwayat) {
+      el.btnBersihkanRiwayat.disabled = !daftar.length;
+    }
+    if (!daftar.length) {
+      el.daftarRiwayat.innerHTML =
+        '<p class="catatan-kecil">Belum ada riwayat. Klik "Periksa Artikel" untuk menyimpan hasil pertama.</p>';
+      return;
+    }
+    var html = "";
+    for (var i = 0; i < daftar.length; i++) {
+      var entri = daftar[i] || {};
+      var sebelumnya = daftar[i + 1] || null;
+      var judul = entri.profil || entri.keyword || "Tanpa profil";
+      html += '<div class="riwayat-item ' + (entri.siap ? "riwayat-item--siap" : "riwayat-item--belum") + '">';
+      html += '<div class="riwayat-item__waktu">' + esc(AC.laporan.formatWaktu(entri.waktu)) + "</div>";
+      html += '<div class="riwayat-item__judul">' + esc(judul) + "</div>";
+      if (entri.keyword && entri.keyword !== judul) {
+        html += '<div class="riwayat-item__keyword">' + esc(entri.keyword) + "</div>";
+      }
+      html += '<div class="riwayat-item__angka">';
+      html += '<span class="riwayat-lencana riwayat-lencana--gagal">' + esc(entri.gagal || 0) + " gagal</span>";
+      html += '<span class="riwayat-lencana riwayat-lencana--peringatan">' +
+        esc(entri.peringatan || 0) + " peringatan</span>";
+      html += '<span class="riwayat-lencana riwayat-lencana--status">' +
+        (entri.siap ? "Siap terbit" : "Belum siap") + "</span>";
+      html += "</div>";
+      if (sebelumnya) {
+        var deltaGagal = (entri.gagal || 0) - (sebelumnya.gagal || 0);
+        var deltaPeringatan = (entri.peringatan || 0) - (sebelumnya.peringatan || 0);
+        var delta = labelDelta(deltaGagal, "gagal") + labelDelta(deltaPeringatan, "peringatan");
+        if (delta) {
+          html += '<div class="riwayat-item__delta">' + delta + "</div>";
+        }
+      }
+      html += "</div>";
+    }
+    el.daftarRiwayat.innerHTML = html;
+  }
+
+  function salinLaporanTerakhir() {
+    if (!laporanTerakhir || !laporanTerakhir.teks) {
+      statusLaporan("Belum ada laporan untuk disalin.", true);
+      return;
+    }
+    AC.laporan.salinTeks(laporanTerakhir.teks).then(function () {
+      statusLaporan("Laporan disalin ke clipboard.", false);
+    }).catch(function (e) {
+      statusLaporan("Gagal menyalin laporan: " + (e && e.message ? e.message : e), true);
+    });
+  }
+
+  function unduhLaporanTerakhir(ekstensi) {
+    if (!laporanTerakhir) {
+      statusLaporan("Belum ada laporan untuk diunduh.", true);
+      return;
+    }
+    var data = laporanTerakhir.data || {};
+    var nama = AC.laporan.namaFileAman(data.keyword || data.profil, ekstensi);
+    var isi = ekstensi === "html" ? laporanTerakhir.html : laporanTerakhir.teks;
+    var mime = ekstensi === "html" ? "text/html;charset=utf-8" : "text/plain;charset=utf-8";
+    if (AC.laporan.unduh(nama, isi, mime)) {
+      statusLaporan("Laporan diunduh sebagai " + nama + ".", false);
+    } else {
+      statusLaporan("Gagal mengunduh laporan.", true);
+    }
+  }
+
+  function bersihkanRiwayat() {
+    if (AC.laporan.hapusRiwayat()) {
+      renderRiwayat();
+      statusLaporan("Riwayat pemeriksaan dibersihkan.", false);
+    } else {
+      statusLaporan("Gagal membersihkan riwayat.", true);
+    }
+  }
+
+  function pasangLaporan() {
+    if (el.btnSalinLaporan) {
+      el.btnSalinLaporan.addEventListener("click", salinLaporanTerakhir);
+    }
+    if (el.btnUnduhTxt) {
+      el.btnUnduhTxt.addEventListener("click", function () {
+        unduhLaporanTerakhir("txt");
+      });
+    }
+    if (el.btnUnduhHtml) {
+      el.btnUnduhHtml.addEventListener("click", function () {
+        unduhLaporanTerakhir("html");
+      });
+    }
+    if (el.btnBersihkanRiwayat) {
+      el.btnBersihkanRiwayat.addEventListener("click", bersihkanRiwayat);
+    }
+  }
+
+  function labelStatusGambar(status) {
+    var peta = {
+      lulus: "Aman",
+      gagal: "Terlalu besar",
+      peringatan: "Belum diunggah",
+      belum: "Belum dicek"
+    };
+    return peta[status] || "Belum dicek";
+  }
+
+  function buatTabelGambar(artikel, meta) {
+    if (!AC.gambarUtil) {
+      return "";
+    }
+    var hasil = AC.gambarUtil.cocokkanGambar(artikel, meta, AC.config);
+    var petaInternal = {};
+    for (var i = 0; i < fileGambar.length; i++) {
+      petaInternal[normalisasiNamaGambar(fileGambar[i].nama)] = fileGambar[i];
+    }
+
+    var html = '<div class="gambar-hasil">';
+    html += '<div class="gambar-hasil__kepala">';
+    html += '<h3 class="diagnostik__subjudul">Gambar konten</h3>';
+    html += '<a class="tautan-kompresor" href="https://image.pi7.org/compress-jpeg-to-150kb" ' +
+      'target="_blank" rel="noopener noreferrer">Buka kompresor gambar (maks 150KB)</a>';
+    html += "</div>";
+    html += '<p class="diagnostik__catatan">' +
+      esc(hasil.jumlahGambar) + " gambar di artikel · " + esc(hasil.jumlahFile) +
+      " file diunggah · batas " + esc(AC.laporan.formatKB(hasil.maksKB)) + " per file.</p>";
+
+    html += '<div class="tabel-baris__wadah"><table class="tabel-baris tabel-gambar"><thead><tr>';
+    html += "<th>Pratinjau</th><th>Nama file</th><th>Ukuran</th><th>Status</th>";
+    html += "<th>Heading di atas</th><th>Alt</th><th>Caption</th>";
+    html += "</tr></thead><tbody>";
+
+    if (!hasil.daftar.length) {
+      html += '<tr><td colspan="7" class="tabel-baris__kosong">Tidak ada gambar di dalam artikel.</td></tr>';
+    } else {
+      for (var j = 0; j < hasil.daftar.length; j++) {
+        var item = hasil.daftar[j];
+        var internal = item.fileNama ? petaInternal[normalisasiNamaGambar(item.fileNama)] : null;
+        var pratinjau = internal && internal.pratinjau ? internal.pratinjau : "";
+        var kelas = item.status === "belum" ? "lewati" : item.status;
+        var ukuran = item.ukuranKB === null ? "–" : AC.laporan.formatKB(item.ukuranKB);
+        if (item.lebar && item.tinggi) {
+          ukuran += " · " + item.lebar + "×" + item.tinggi;
+        }
+        var heading = item.gambar && item.gambar.headingDiAtas && item.gambar.headingDiAtas.teks
+          ? item.gambar.headingDiAtas.teks
+          : "Opening";
+        html += '<tr class="' + (item.status === "gagal" ? "baris--masalah" : "") + '">';
+        html += '<td class="tabel-gambar__pratinjau">';
+        if (pratinjau) {
+          html += '<img src="' + esc(pratinjau) + '" alt="" />';
+        } else {
+          html += '<span class="tabel-gambar__tanpa">–</span>';
+        }
+        html += "</td>";
+        html += "<td>" + esc(item.namaFile || item.fileNama || "(tanpa nama file)") +
+          (item.fileNama && item.fileNama !== item.namaFile
+            ? '<div class="catatan-kecil">File: ' + esc(item.fileNama) + "</div>"
+            : "") + "</td>";
+        html += '<td class="angka">' + esc(ukuran) + "</td>";
+        html += '<td><span class="status-lencana status-lencana--' + kelas + '">' +
+          esc(labelStatusGambar(item.status)) + "</span></td>";
+        html += "<td>" + esc(heading) + "</td>";
+        html += "<td>" + esc(item.gambar && item.gambar.alt ? item.gambar.alt : "–") + "</td>";
+        html += "<td>" + esc(item.gambar && item.gambar.caption ? item.gambar.caption : "–") + "</td>";
+        html += "</tr>";
+      }
+    }
+    html += "</tbody></table></div>";
+    html += "</div>";
+    return html;
+  }
+
   function buatDiagnostikBaris(hasilBaris) {
     var ring = hasilBaris.ringkasan || {
       desktop: { terlaluPendek: 0, terlaluPanjang: 0 },
@@ -1428,13 +1996,17 @@ window.AC = window.AC || {};
     return html;
   }
 
-  function tampilkanHasil(artikel, hasilBaris, hasilAturan, meta) {
+  function tampilkanHasil(artikel, hasilBaris, hasilAturan, meta, opsi) {
     if (!el.isiHasil) {
       return;
     }
     hasilBaris = hasilBaris || {};
     hasilAturan = hasilAturan || [];
     meta = meta || {};
+    opsi = opsi || {};
+
+    var waktu = opsi.waktu || new Date().toISOString();
+    var diff = opsi.bandingkan ? hitungDiff(AC.laporan.riwayatTerakhir(), hasilAturan) : {};
 
     var hitung = { lulus: 0, gagal: 0, peringatan: 0, lewati: 0 };
     var aturanBaku = [];
@@ -1445,6 +2017,7 @@ window.AC = window.AC || {};
         status = "lewati";
       }
       hitung[status]++;
+      hasilAturan[i].diff = diff[hasilAturan[i].id] || "";
       if (hasilAturan[i].jenis === "artikel") {
         aturanArtikelHasil.push(hasilAturan[i]);
       } else {
@@ -1483,6 +2056,7 @@ window.AC = window.AC || {};
     html += "</div>";
 
     html += buatCekManualRingkas(cek);
+    html += buatTabelGambar(artikel, meta);
 
     html += '<h3 class="diagnostik__subjudul">Aturan baku</h3>';
     if (!aturanBaku.length) {
@@ -1512,6 +2086,16 @@ window.AC = window.AC || {};
     var kode = el.isiHasil.querySelector(".diagnostik__kode");
     if (kode) {
       kode.textContent = artikel.htmlAkhir;
+    }
+
+    laporanTerakhir = AC.laporan.buatLaporan(artikel, hasilAturan, meta, hasilBaris, waktu);
+    perbaruiAlatLaporan(true);
+
+    if (opsi.simpanRiwayat) {
+      var entri = AC.laporan.buatEntriRiwayat(hasilAturan, meta, waktu);
+      if (AC.laporan.simpanRiwayat(entri)) {
+        renderRiwayat();
+      }
     }
 
     tampilkanPratinjau(artikel, hasilBaris);
@@ -1583,12 +2167,17 @@ window.AC = window.AC || {};
     pasangTogglePengaturan();
     pasangTogglePratinjau();
     pasangKlikHasil();
+    pasangPendengarGambar();
+    pasangLaporan();
 
     isiDropdownJenis();
     terapkanJenisForm();
     renderDaftarAturan();
     segarkanDropdownProfil();
     pasangPendengarRevisi();
+    renderDaftarFileGambar();
+    renderRiwayat();
+    perbaruiAlatLaporan(false);
   }
 
   AC.ui = {
@@ -1601,6 +2190,8 @@ window.AC = window.AC || {};
     tampilkanPratinjau: tampilkanPratinjau,
     gulirKeParagraf: gulirKeParagraf,
     onPengaturanBerubah: onPengaturanBerubah,
-    onRevisiBerubah: onRevisiBerubah
+    onRevisiBerubah: onRevisiBerubah,
+    onGambarBerubah: onGambarBerubah,
+    perbaruiRiwayat: renderRiwayat
   };
 })();

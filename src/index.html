@@ -46,6 +46,7 @@
 
           <div class="tombol-baris">
             <button type="button" id="btn-periksa" class="tombol tombol--utama">Periksa Artikel</button>
+            <button type="button" id="btn-periksa-ulang" class="tombol tombol--sekunder">Periksa Ulang</button>
             <button type="button" id="btn-kosongkan" class="tombol tombol--sekunder">Kosongkan</button>
           </div>
         </div>
@@ -247,7 +248,7 @@
       <section class="panel" id="panel-gambar">
         <h2 class="panel__judul">Gambar Artikel</h2>
         <div class="panel__isi">
-          <div class="dropzone" id="dropzone-gambar">
+          <div class="dropzone" id="dropzone-gambar" tabindex="0" role="button" aria-label="Unggah gambar artikel">
             <svg
               class="dropzone__ikon"
               width="34"
@@ -265,8 +266,19 @@
               <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
             </svg>
             <p class="dropzone__teks">Seret file gambar ke sini</p>
-            <p class="dropzone__catatan">Pemeriksaan ukuran gambar (maks 150KB) akan aktif pada Tahap 6.</p>
+            <p class="dropzone__catatan">Bisa banyak file sekaligus. Ukuran maksimal 150KB per gambar.</p>
+            <div class="dropzone__aksi">
+              <button type="button" id="btn-pilih-gambar" class="tombol tombol--sekunder tombol--kecil">
+                Pilih file
+              </button>
+              <button type="button" id="btn-hapus-gambar" class="tombol tombol--sekunder tombol--kecil" disabled>
+                Hapus semua
+              </button>
+            </div>
+            <input id="input-gambar" type="file" accept="image/*" multiple hidden />
           </div>
+          <p class="status-pesan" id="status-gambar" role="status" aria-live="polite"></p>
+          <div class="daftar-file-gambar" id="daftar-file-gambar"></div>
         </div>
       </section>
 
@@ -322,7 +334,32 @@
       <section class="panel" id="panel-hasil">
         <h2 class="panel__judul">Hasil Pemeriksaan</h2>
         <div class="panel__isi">
+          <div class="hasil-alat" id="alat-laporan" hidden>
+            <button type="button" id="btn-salin-laporan" class="tombol tombol--utama tombol--kecil">
+              Salin Laporan
+            </button>
+            <button type="button" id="btn-unduh-txt" class="tombol tombol--sekunder tombol--kecil">
+              Unduh Laporan (.txt)
+            </button>
+            <button type="button" id="btn-unduh-html" class="tombol tombol--sekunder tombol--kecil">
+              Unduh Laporan (.html)
+            </button>
+            <span class="status-pesan" id="status-laporan" role="status" aria-live="polite"></span>
+          </div>
           <div id="isi-hasil" class="kosong">Belum ada hasil</div>
+        </div>
+      </section>
+
+      <section class="panel" id="panel-riwayat">
+        <h2 class="panel__judul">Riwayat Pemeriksaan</h2>
+        <div class="panel__isi">
+          <p class="catatan-kecil">10 pemeriksaan terakhir tersimpan di browser ini.</p>
+          <div class="daftar-riwayat" id="daftar-riwayat"></div>
+          <div class="tombol-baris">
+            <button type="button" id="btn-bersihkan-riwayat" class="tombol tombol--sekunder tombol--kecil">
+              Bersihkan riwayat
+            </button>
+          </div>
         </div>
       </section>
 
@@ -352,11 +389,12 @@
     <p>Semua proses berjalan di browser. Tidak ada artikel yang dikirim ke mana pun.</p>
   </footer>
 
-  <!-- Urutan script harus tetap: config -> wpautop -> parser -> lineMeasure -> aturan -> registri -> ui -> app -->
+  <!-- Urutan script harus tetap: config -> wpautop -> parser -> lineMeasure -> laporan -> aturan -> registri -> ui -> app -->
   <script src="js/config.js"></script>
   <script src="js/wpautop.js"></script>
   <script src="js/parser.js"></script>
   <script src="js/lineMeasure.js"></script>
+  <script src="js/laporan.js"></script>
 
   <script src="js/rules/s01-jumlah-kata.js"></script>
   <script src="js/rules/s02-paragraf-heading.js"></script>
