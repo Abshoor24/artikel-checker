@@ -10,7 +10,7 @@
 | 2 | wpautop dan parser struktur artikel | ✅ | 2026-12-12 | `feat(tahap-2)` |
 | 3 | Pengukuran baris visual | ✅ | 2026-12-13 | `feat(tahap-3)` |
 | 4 | Aturan baku (S01-S13 + R01-R07) | ✅ | 2026-12-13 | `feat(tahap-4)` |
-| 5 | Aturan tambahan per artikel | ⬜ | | |
+| 5 | Aturan tambahan per artikel | ✅ | 2026-12-13 | `feat(tahap-5)` |
 | 6 | Cek ukuran gambar, laporan, riwayat | ⬜ | | |
 | 7 | Pengujian, panduan, rilis | ⬜ | | |
 | F2 | (Opsional) REST API + penilaian AI | ⬜ | | |
@@ -50,6 +50,13 @@
 - UI hasil: banner "Siap terbit"/"Belum siap, N masalah", 4 kartu hitung, kartu aturan (GAGAL di atas, kartu GAGAL terbuka otomatis, detail + tombol gulir paragraf), checklist manual S06/S12, dan tabel diagnostik baris lama dilipat di bagian "Diagnostik".
 - `app.js` menyimpan metadata terakhir, menjalankan `AC.runAllRules` setelah `AC.ukurSemuaAsync`, dan menjalankan ulang aturan saat pengaturan berubah; `style.css` menambah gaya banner, kartu aturan, checklist, dan lipatan diagnostik.
 - Keputusan: gambar CTA yang berada di bawah H3 ditandai S13 sebagai `peringatan` (bukan gagal) agar CTA tetap bisa lolos; S04 tetap `peringatan` saat masalah hanya muncul di lebar HP (desktop penentu LULUS/GAGAL). Terverifikasi: syntax semua JS, 29 uji aturan Edge (20 ID, status, skenario rusak, isolasi error), 27 uji UI Edge, serta regresi wpautop 17/17, parser 32/32, dan pengukuran baris.
+
+### Tahap 5 - Aturan tambahan per artikel (2026-12-13)
+- `rules/revisi-artikel.js`: enam jenis aturan (`heading-tidak-boleh-ada`, `heading-minimal-subheading`, `heading-tanpa-list`, `heading-wajib-ada`, `heading-harus-level`, `kata-harus-ada-di-heading`) dengan `AC.buatAturanDariDefinisi(def)`; pencocokan heading mengabaikan huruf besar, nomor, spasi, dan mendukung teks sebagian.
+- `rules/index.js`: `meta.aturanTambahan` diubah menjadi aturan `jenis: "artikel"`, aturan nonaktif dilewati, ID otomatis `A01` dst. unik, dan error satu aturan tidak menghentikan aturan lain.
+- UI panel "Revisi untuk Artikel Ini": form dinamis per jenis, tambah/hapus/nonaktifkan aturan, contoh Mesin Perontok Padi (A01-A07), daftar aturan, catatan, serta hasil kelompok terpisah "Revisi artikel ini".
+- Profil artikel disimpan di `localStorage` (`artikel-checker:profil`), bisa dimuat/dihapus, diekspor/diimpor JSON; profil menyimpan metadata, aturan, dan cek manual.
+- Empat cek manual (gambar/CTA/tag/topik) wajib tercentang agar banner "Siap terbit"; ringkasan cek manual tampil di hasil. Terverifikasi: syntax 22 file JS, 29 uji aturan Edge Tahap 5, 43 uji UI Edge, regresi 29 uji aturan Tahap 4 dan 27 uji UI Tahap 4, parser 32/32, pengukuran baris, serta ekspor/impor JSON.
 
 ## Catatan Perbaikan (bug)
 <!-- Format: tanggal | tahap | gejala | akar masalah | perbaikan | commit -->

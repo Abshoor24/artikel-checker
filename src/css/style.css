@@ -895,6 +895,140 @@ body {
   margin-top: 12px;
 }
 
+/* ---------- Revisi per artikel (Tahap 5) ---------- */
+.status-pesan {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--warna-teks-lembut);
+}
+
+.status-pesan--ok {
+  color: var(--warna-sukses);
+  font-weight: 600;
+}
+
+.status-pesan--gagal {
+  color: var(--warna-gagal);
+  font-weight: 600;
+}
+
+.daftar-aturan-artikel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.aturan-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--radius-kecil);
+  background: #fbfcff;
+}
+
+.aturan-item--nonaktif {
+  opacity: 0.62;
+  background: #f3f5f9;
+}
+
+.aturan-item__utama {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.aturan-item__aktif {
+  font-weight: 700;
+  align-items: flex-start;
+}
+
+.aturan-item__rinci {
+  font-size: 0.8rem;
+  color: var(--warna-teks-lembut);
+  overflow-wrap: anywhere;
+}
+
+.aturan-item__catatan {
+  font-size: 0.8rem;
+  color: var(--warna-utama-gelap);
+}
+
+.cek-manual .checkbox {
+  align-items: flex-start;
+}
+
+.cek-manual .checkbox span {
+  line-height: 1.45;
+}
+
+.tombol--file {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.cek-manual-status {
+  padding: 11px 13px;
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--radius-kecil);
+  background: #fbfcff;
+}
+
+.cek-manual-status--kurang {
+  border-color: #f0dca8;
+  background: #fffaf0;
+}
+
+.cek-manual-status--lengkap {
+  border-color: #bfe8cf;
+  background: #f2fbf6;
+}
+
+.cek-manual-status__judul {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--warna-teks);
+}
+
+.cek-manual-status__daftar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.cek-manual-status__item {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.cek-manual-status__item--ok {
+  background: #e7f7ee;
+  color: #157a42;
+}
+
+.cek-manual-status__item--kurang {
+  background: #fdf4de;
+  color: #8a5b00;
+}
+
+.aturan-kartu__catatan {
+  flex: 1 1 100%;
+  font-size: 0.8rem;
+  color: var(--warna-utama-gelap);
+}
+
+.aturan-daftar--artikel .aturan-kartu {
+  border-left-color: var(--warna-utama);
+}
+
 @media (max-width: 720px) {
   .ringkasan-atas {
     grid-template-columns: repeat(2, minmax(0, 1fr));

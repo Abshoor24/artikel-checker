@@ -276,6 +276,51 @@ window.AC = window.AC || {};
 
   // ---------- Menjalankan semua aturan ----------
 
+  function aturanTambahanDariMeta(meta) {
+    var daftar = meta && Array.isArray(meta.aturanTambahan) ? meta.aturanTambahan : [];
+    var keluaran = [];
+    if (typeof AC.buatAturanDariDefinisi !== "function") {
+      return keluaran;
+    }
+    var terpakai = {};
+    for (var t = 0; t < daftar.length; t++) {
+      if (daftar[t] && daftar[t].id) {
+        terpakai[daftar[t].id] = true;
+      }
+    }
+    var nomorBerikut = 1;
+    function idOtomatis() {
+      while (true) {
+        var kandidat = "A" + (nomorBerikut < 10 ? "0" + nomorBerikut : nomorBerikut);
+        nomorBerikut++;
+        if (!terpakai[kandidat]) {
+          return kandidat;
+        }
+      }
+    }
+    for (var i = 0; i < daftar.length; i++) {
+      var asal = daftar[i];
+      if (!asal || asal.aktif === false) {
+        continue;
+      }
+      var def = {};
+      for (var kunci in asal) {
+        if (Object.prototype.hasOwnProperty.call(asal, kunci)) {
+          def[kunci] = asal[kunci];
+        }
+      }
+      if (!def.id) {
+        def.id = idOtomatis();
+      }
+      terpakai[def.id] = true;
+      var aturan = AC.buatAturanDariDefinisi(def);
+      if (aturan) {
+        keluaran.push(aturan);
+      }
+    }
+    return keluaran;
+  }
+
   AC.runAllRules = function (artikel, meta, config, hasilBaris) {
     meta = meta || {};
     config = config || AC.config || {};
@@ -290,9 +335,14 @@ window.AC = window.AC || {};
     }
     var konteks = { hasilBaris: hasil };
     var keluaran = [];
+    var semuaAturan = AC.rules.slice();
+    var tambahan = aturanTambahanDariMeta(meta);
+    for (var t = 0; t < tambahan.length; t++) {
+      semuaAturan.push(tambahan[t]);
+    }
 
-    for (var i = 0; i < AC.rules.length; i++) {
-      var aturan = AC.rules[i];
+    for (var i = 0; i < semuaAturan.length; i++) {
+      var aturan = semuaAturan[i];
       if (!aturan || typeof aturan.jalankan !== "function") {
         continue;
       }
@@ -331,6 +381,7 @@ window.AC = window.AC || {};
         ringkasan: res.ringkasan || "",
         detail: Array.isArray(res.detail) ? res.detail : [],
         checklist: Array.isArray(res.checklist) ? res.checklist : [],
+        catatan: aturan.definisi && aturan.definisi.catatan ? aturan.definisi.catatan : "",
         error: !!res.error
       });
     }

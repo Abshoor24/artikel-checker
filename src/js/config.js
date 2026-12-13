@@ -79,7 +79,8 @@ window.AC = window.AC || {};
     kategoriWajib: ["Proses", "Wawasan Produk"],
 
     // --- Penyimpanan ---
-    kunciPenyimpanan: "artikel-checker:pengaturan"
+    kunciPenyimpanan: "artikel-checker:pengaturan",
+    kunciProfil: "artikel-checker:profil"
   };
 
   // Salin dalam supaya perubahan AC.config tidak mengubah nilai bawaan.

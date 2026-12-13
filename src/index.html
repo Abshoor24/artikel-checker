@@ -116,6 +116,133 @@
         </div>
       </section>
 
+      <!-- Panel Revisi per Artikel -->
+      <section class="panel" id="panel-revisi">
+        <h2 class="panel__judul">Revisi untuk Artikel Ini</h2>
+        <div class="panel__isi">
+          <p class="catatan-kecil">
+            Tambahkan aturan khusus artikel ini. Aturan baku S01-S13 dan R01-R07 tetap berjalan.
+          </p>
+
+          <div class="field">
+            <label class="label" for="aturan-jenis">Jenis aturan</label>
+            <select id="aturan-jenis" class="input"></select>
+            <p class="catatan-kecil" id="aturan-penjelasan"></p>
+          </div>
+
+          <div class="field" id="field-aturan-teks">
+            <label class="label" for="aturan-teks">Teks heading</label>
+            <input
+              id="aturan-teks"
+              class="input"
+              type="text"
+              placeholder="contoh: Kelebihan Mesin Perontok Padi"
+            />
+          </div>
+
+          <div class="form-grid">
+            <div class="field" id="field-aturan-jumlah">
+              <label class="label" for="aturan-jumlah">Jumlah minimal sub-heading</label>
+              <input id="aturan-jumlah" class="input" type="number" min="1" step="1" value="1" />
+            </div>
+            <div class="field" id="field-aturan-level">
+              <label class="label" for="aturan-level">Level heading</label>
+              <select id="aturan-level" class="input">
+                <option value="">(opsional)</option>
+                <option value="2">H2</option>
+                <option value="3">H3</option>
+                <option value="4">H4</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field" id="field-aturan-kata">
+            <label class="label" for="aturan-kata">Daftar kata keyword (pisahkan dengan koma)</label>
+            <input
+              id="aturan-kata"
+              class="input"
+              type="text"
+              placeholder="kelebihan, mesin, perontok, padi"
+            />
+          </div>
+
+          <div class="field">
+            <label class="label" for="aturan-catatan">Catatan (opsional)</label>
+            <input id="aturan-catatan" class="input" type="text" placeholder="contoh: Revisi Abshoor" />
+          </div>
+
+          <div class="tombol-baris">
+            <button type="button" id="btn-tambah-aturan" class="tombol tombol--utama">
+              Tambah Aturan
+            </button>
+            <button type="button" id="btn-contoh-revisi" class="tombol tombol--sekunder">
+              Masukkan contoh revisi Mesin Perontok Padi
+            </button>
+          </div>
+          <p class="status-pesan" id="status-revisi" role="status" aria-live="polite"></p>
+
+          <div class="daftar-aturan-artikel" id="daftar-aturan-artikel"></div>
+
+          <fieldset class="fieldset cek-manual">
+            <legend class="label">Cek manual (wajib untuk "Siap terbit")</legend>
+            <label class="checkbox">
+              <input type="checkbox" id="manual-gambar" />
+              <span>Gambar unggulan sudah diedit dan diberi watermark RM.</span>
+            </label>
+            <label class="checkbox">
+              <input type="checkbox" id="manual-cta" />
+              <span>Isi paragraf CTA menarik dan menjelaskan solusi masalah usaha.</span>
+            </label>
+            <label class="checkbox">
+              <input type="checkbox" id="manual-tag" />
+              <span>Tag sudah relevan dengan keyword dan isi artikel.</span>
+            </label>
+            <label class="checkbox">
+              <input type="checkbox" id="manual-topik" />
+              <span>Topik artikel tidak melebar dari keyword.</span>
+            </label>
+          </fieldset>
+
+          <div class="field">
+            <label class="label" for="profil-nama">Nama profil artikel</label>
+            <input id="profil-nama" class="input" type="text" placeholder="contoh: Mesin Perontok Padi" />
+          </div>
+
+          <div class="tombol-baris">
+            <button type="button" id="btn-simpan-profil" class="tombol tombol--utama">
+              Simpan Profil
+            </button>
+            <button type="button" id="btn-ekspor-profil" class="tombol tombol--sekunder">
+              Ekspor Profil (JSON)
+            </button>
+            <label class="tombol tombol--sekunder tombol--file">
+              Impor Profil (JSON)
+              <input id="input-impor-profil" type="file" accept="application/json,.json" hidden />
+            </label>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label class="label" for="pilih-profil">Muat profil</label>
+              <select id="pilih-profil" class="input">
+                <option value="">(belum ada profil)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="label">Aksi profil</label>
+              <div class="tombol-baris">
+                <button type="button" id="btn-muat-profil" class="tombol tombol--sekunder">
+                  Muat
+                </button>
+                <button type="button" id="btn-hapus-profil" class="tombol tombol--sekunder">
+                  Hapus
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- Area Unggah Gambar -->
       <section class="panel" id="panel-gambar">
         <h2 class="panel__judul">Gambar Artikel</h2>

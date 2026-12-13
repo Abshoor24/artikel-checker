@@ -1,7 +1,7 @@
 /*
  * app.js
- * Penghubung utama. Tahap 4: parse artikel, ukur baris visual, jalankan
- * semua aturan baku, lalu tampilkan hasil dan pratinjau.
+ * Penghubung utama. Tahap 5: parse artikel, ukur baris visual, jalankan
+ * aturan baku dan aturan tambahan per artikel, lalu tampilkan hasil.
  */
 window.AC = window.AC || {};
 
@@ -28,8 +28,8 @@ window.AC = window.AC || {};
     AC.ukurSemuaAsync(artikelTerakhir, AC.config)
       .then(function (hasil) {
         var hasilAturan = AC.runAllRules(artikelTerakhir, metaTerakhir || {}, AC.config, hasil);
-        AC.ui.tampilkanHasil(artikelTerakhir, hasil, hasilAturan);
-        console.log("[Artikel Checker] Hasil Tahap 4:", {
+        AC.ui.tampilkanHasil(artikelTerakhir, hasil, hasilAturan, metaTerakhir || {});
+        console.log("[Artikel Checker] Hasil Tahap 5:", {
           lebarDesktop: hasil.lebarDesktop,
           lebarHP: hasil.lebarHP,
           aturan: hitungStatus(hasilAturan)
@@ -85,6 +85,21 @@ window.AC = window.AC || {};
     AC.ui.kosongkanArtikel();
   }
 
+  function saatRevisiBerubah() {
+    if (!artikelTerakhir) {
+      return;
+    }
+    var input = AC.ui.bacaInput();
+    metaTerakhir = input.metadata;
+    if (timerUkur) {
+      window.clearTimeout(timerUkur);
+    }
+    timerUkur = window.setTimeout(function () {
+      timerUkur = null;
+      ukurDanTampilkan();
+    }, 150);
+  }
+
   function mulai() {
     AC.ui.init();
 
@@ -100,8 +115,11 @@ window.AC = window.AC || {};
     if (AC.ui.onPengaturanBerubah) {
       AC.ui.onPengaturanBerubah(saatPengaturanBerubah);
     }
+    if (AC.ui.onRevisiBerubah) {
+      AC.ui.onRevisiBerubah(saatRevisiBerubah);
+    }
 
-    console.log("[Artikel Checker] Siap. Tahap 4: aturan baku S01-S13 dan R01-R07.");
+    console.log("[Artikel Checker] Siap. Tahap 5: aturan tambahan per artikel.");
   }
 
   if (document.readyState === "loading") {
