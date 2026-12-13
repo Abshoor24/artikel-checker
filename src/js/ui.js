@@ -466,26 +466,111 @@ window.AC = window.AC || {};
     }, 1600);
   }
 
-  function tampilkanHasil(artikel, hasilBaris) {
-    if (!el.isiHasil) {
-      return;
+  // ---------- Tampilan hasil aturan (Tahap 4) ----------
+
+  function labelAturanStatus(status) {
+    var peta = {
+      lulus: "LULUS",
+      gagal: "GAGAL",
+      peringatan: "PERINGATAN",
+      lewati: "DILEWATI"
+    };
+    return peta[status] || "DILEWATI";
+  }
+
+  function kelasAturanStatus(status) {
+    if (status === "gagal") {
+      return "gagal";
+    }
+    if (status === "peringatan") {
+      return "peringatan";
+    }
+    if (status === "lulus") {
+      return "lulus";
+    }
+    return "lewati";
+  }
+
+  function statusUrut(status) {
+    if (status === "gagal") {
+      return 0;
+    }
+    if (status === "peringatan") {
+      return 1;
+    }
+    if (status === "lewati") {
+      return 2;
+    }
+    return 3;
+  }
+
+  function kartuHitungAturan(label, jumlah, kelas) {
+    return (
+      '<div class="ringkasan-kartu ringkasan-kartu--' + kelas + '">' +
+      '<span class="ringkasan-kartu__label">' + esc(label) + "</span>" +
+      '<span class="ringkasan-kartu__angka">' + esc(jumlah) + "</span>" +
+      "</div>"
+    );
+  }
+
+  function buatKartuAturan(item) {
+    var kelas = kelasAturanStatus(item.status);
+    var html = '<details class="aturan-kartu aturan-kartu--' + kelas + '"' +
+      (item.status === "gagal" ? " open" : "") + ">";
+    html += '<summary class="aturan-kartu__kepala">';
+    html += '<span class="status-lencana status-lencana--' + kelas + '">' +
+      labelAturanStatus(item.status) + "</span>";
+    html += '<span class="aturan-kartu__id">' + esc(item.id) + "</span>";
+    html += '<span class="aturan-kartu__nama">' + esc(item.nama) + "</span>";
+    html += '<span class="aturan-kartu__ringkas">' + esc(item.ringkasan || "") + "</span>";
+    html += "</summary>";
+    html += '<div class="aturan-kartu__isi">';
+
+    var detail = item.detail || [];
+    if (detail.length) {
+      html += '<ul class="aturan-detail">';
+      for (var i = 0; i < detail.length; i++) {
+        var d = detail[i] || {};
+        var lokasi = d.lokasi || item.id;
+        html += '<li class="aturan-detail__item">';
+        if (d.gulirParagraf) {
+          html += '<div class="aturan-detail__lokasi"><button type="button" class="tautan-paragraf" data-gulir-p="' +
+            d.gulirParagraf + '">' + esc(lokasi) + "</button></div>";
+        } else {
+          html += '<div class="aturan-detail__lokasi">' + esc(lokasi) + "</div>";
+        }
+        if (d.pesan) {
+          html += '<div class="aturan-detail__pesan">' + esc(d.pesan) + "</div>";
+        }
+        if (d.saran) {
+          html += '<div class="aturan-detail__saran">Saran: ' + esc(d.saran) + "</div>";
+        }
+        html += "</li>";
+      }
+      html += "</ul>";
+    } else {
+      html += '<p class="aturan-kartu__kosong">Tidak ada detail masalah.</p>';
     }
 
-    var jumlahKata = AC.hitungKata(artikel);
-    var labelMode = artikel.mode === "wordpress-text"
-      ? "Teks WordPress (wpautop)"
-      : "HTML siap pakai";
+    if (item.checklist && item.checklist.length) {
+      html += '<div class="aturan-checklist">';
+      html += '<div class="aturan-checklist__judul">Checklist manual</div>';
+      for (var j = 0; j < item.checklist.length; j++) {
+        html += '<label><input type="checkbox" /> <span>' + esc(item.checklist[j]) + "</span></label>";
+      }
+      html += "</div>";
+    }
+
+    html += "</div></details>";
+    return html;
+  }
+
+  function buatDiagnostikBaris(hasilBaris) {
     var ring = hasilBaris.ringkasan || {
       desktop: { terlaluPendek: 0, terlaluPanjang: 0 },
       hp: { terlaluPendek: 0, terlaluPanjang: 0 }
     };
-
-    var html = '<div class="hasil-baris">';
-    html +=
-      '<p class="diagnostik__catatan">Mode: ' + esc(labelMode) +
-      " · " + esc(jumlahKata) + " kata · " + esc(artikel.paragraf.length) +
-      " paragraf · " + esc(artikel.gambar.length) + " gambar · " +
-      esc(artikel.link.length) + " tautan</p>";
+    var html = "";
     html +=
       '<p class="diagnostik__catatan">Pengukuran: desktop ' + esc(hasilBaris.lebarDesktop) +
       " px, HP " + esc(hasilBaris.lebarHP) + " px. Ambang: min " +
@@ -544,6 +629,76 @@ window.AC = window.AC || {};
       "<summary>Lihat HTML hasil wpautop</summary>" +
       '<pre class="diagnostik__kode"></pre>' +
       "</details>";
+    return html;
+  }
+
+  function tampilkanHasil(artikel, hasilBaris, hasilAturan) {
+    if (!el.isiHasil) {
+      return;
+    }
+    hasilBaris = hasilBaris || {};
+    hasilAturan = hasilAturan || [];
+
+    var hitung = { lulus: 0, gagal: 0, peringatan: 0, lewati: 0 };
+    for (var i = 0; i < hasilAturan.length; i++) {
+      var status = hasilAturan[i].status;
+      if (hitung[status] === undefined) {
+        status = "lewati";
+      }
+      hitung[status]++;
+    }
+
+    var jumlahKata = AC.hitungKata(artikel);
+    var labelMode = artikel.mode === "wordpress-text"
+      ? "Teks WordPress (wpautop)"
+      : "HTML siap pakai";
+    var siap = hitung.gagal === 0;
+
+    var html = '<div class="hasil-aturan">';
+    html += '<div class="banner-status ' + (siap ? "banner-status--siap" : "banner-status--belum") + '">';
+    html += '<div class="banner-status__judul">' +
+      (siap ? "Siap terbit" : "Belum siap, " + hitung.gagal + " masalah") + "</div>";
+    html += '<div class="banner-status__sub">' + esc(hitung.lulus) + " lulus · " +
+      esc(hitung.peringatan) + " peringatan · " + esc(hitung.lewati) + " dilewati</div>";
+    html += "</div>";
+
+    html +=
+      '<p class="diagnostik__catatan">Mode: ' + esc(labelMode) +
+      " · " + esc(jumlahKata) + " kata · " + esc(artikel.paragraf.length) +
+      " paragraf · " + esc(artikel.gambar.length) + " gambar · " +
+      esc(artikel.link.length) + " tautan</p>";
+
+    html += '<div class="ringkasan-atas">';
+    html += kartuHitungAturan("Lulus", hitung.lulus, "lulus");
+    html += kartuHitungAturan("Gagal", hitung.gagal, "gagal");
+    html += kartuHitungAturan("Peringatan", hitung.peringatan, "peringatan");
+    html += kartuHitungAturan("Dilewati", hitung.lewati, "lewati");
+    html += "</div>";
+
+    html += '<h3 class="diagnostik__subjudul">Daftar aturan</h3>';
+    if (!hasilAturan.length) {
+      html += '<p class="diagnostik__catatan">Belum ada aturan yang dijalankan.</p>';
+    } else {
+      var urut = [];
+      for (var j = 0; j < hasilAturan.length; j++) {
+        urut.push({ item: hasilAturan[j], posisi: j });
+      }
+      urut.sort(function (a, b) {
+        var beda = statusUrut(a.item.status) - statusUrut(b.item.status);
+        return beda !== 0 ? beda : a.posisi - b.posisi;
+      });
+      html += '<div class="aturan-daftar">';
+      for (var k = 0; k < urut.length; k++) {
+        html += buatKartuAturan(urut[k].item);
+      }
+      html += "</div>";
+    }
+
+    html += '<details class="diagnostik-lipat">';
+    html += "<summary>Diagnostik (pengukuran baris &amp; HTML)</summary>";
+    html += '<div class="diagnostik-lipat__isi">';
+    html += buatDiagnostikBaris(hasilBaris);
+    html += "</div></details>";
     html += "</div>";
 
     el.isiHasil.className = "";

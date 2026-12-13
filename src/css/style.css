@@ -618,6 +618,295 @@ body {
   cursor: not-allowed;
 }
 
+/* ---------- Hasil aturan (Tahap 4) ---------- */
+.hasil-aturan {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.banner-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 15px 18px;
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--radius-kecil);
+}
+
+.banner-status--siap {
+  background: #e9f9f0;
+  border-color: #bfe8cf;
+  color: #157a42;
+}
+
+.banner-status--belum {
+  background: #fdecec;
+  border-color: #f3c4c4;
+  color: #b02a2a;
+}
+
+.banner-status__judul {
+  font-size: 1.08rem;
+  font-weight: 800;
+}
+
+.banner-status__sub {
+  font-size: 0.82rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.ringkasan-atas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ringkasan-kartu--lulus {
+  border-color: #c8e6d4;
+  background: #f2fbf6;
+}
+
+.ringkasan-kartu--lulus .ringkasan-kartu__angka {
+  color: var(--warna-sukses);
+}
+
+.ringkasan-kartu--gagal {
+  border-color: #f0c2c2;
+  background: #fff4f4;
+}
+
+.ringkasan-kartu--gagal .ringkasan-kartu__angka {
+  color: var(--warna-gagal);
+}
+
+.ringkasan-kartu--peringatan {
+  border-color: #f0dca8;
+  background: #fffaf0;
+}
+
+.ringkasan-kartu--peringatan .ringkasan-kartu__angka {
+  color: var(--warna-peringatan);
+}
+
+.ringkasan-kartu--lewati {
+  border-color: #dde3ee;
+  background: #f6f8fc;
+}
+
+.ringkasan-kartu--lewati .ringkasan-kartu__angka {
+  color: #6b7484;
+}
+
+.aturan-daftar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.aturan-kartu {
+  border: 1px solid var(--warna-garis);
+  border-left: 4px solid #aab4c4;
+  border-radius: var(--radius-kecil);
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.aturan-kartu--gagal {
+  border-left-color: var(--warna-gagal);
+}
+
+.aturan-kartu--peringatan {
+  border-left-color: var(--warna-peringatan);
+}
+
+.aturan-kartu--lulus {
+  border-left-color: var(--warna-sukses);
+}
+
+.aturan-kartu--lewati {
+  border-left-color: #aab4c4;
+}
+
+.aturan-kartu__kepala {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 11px 13px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.aturan-kartu__kepala::-webkit-details-marker {
+  display: none;
+}
+
+.aturan-kartu__kepala::after {
+  content: "▾";
+  margin-left: auto;
+  color: var(--warna-teks-lembut);
+  transition: transform 0.15s ease;
+}
+
+.aturan-kartu[open] .aturan-kartu__kepala::after {
+  transform: rotate(180deg);
+}
+
+.aturan-kartu__id {
+  font-weight: 800;
+  color: var(--warna-teks-lembut);
+}
+
+.aturan-kartu__nama {
+  font-weight: 700;
+  color: var(--warna-teks);
+}
+
+.aturan-kartu__ringkas {
+  flex: 1 1 100%;
+  font-size: 0.83rem;
+  color: var(--warna-teks-lembut);
+}
+
+.aturan-kartu__isi {
+  padding: 0 13px 13px;
+}
+
+.aturan-kartu__kosong {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--warna-teks-lembut);
+}
+
+.status-lencana {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.status-lencana--lulus {
+  background: #e7f7ee;
+  color: #157a42;
+}
+
+.status-lencana--gagal {
+  background: #fdeaea;
+  color: #b02a2a;
+}
+
+.status-lencana--peringatan {
+  background: #fdf4de;
+  color: #8a5b00;
+}
+
+.status-lencana--lewati {
+  background: #eef1f6;
+  color: #6b7484;
+}
+
+.aturan-detail {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.aturan-detail__item {
+  padding: 10px 12px;
+  border: 1px solid var(--warna-garis);
+  border-radius: 8px;
+  background: #fbfcff;
+}
+
+.aturan-detail__lokasi {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--warna-teks-lembut);
+}
+
+.aturan-detail__pesan {
+  margin-top: 3px;
+  font-size: 0.9rem;
+  color: var(--warna-teks);
+}
+
+.aturan-detail__saran {
+  margin-top: 4px;
+  font-size: 0.83rem;
+  color: var(--warna-utama-gelap);
+}
+
+.aturan-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 11px;
+  padding-top: 11px;
+  border-top: 1px dashed var(--warna-garis);
+}
+
+.aturan-checklist__judul {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--warna-teks-lembut);
+}
+
+.aturan-checklist label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: var(--warna-teks);
+}
+
+.aturan-checklist input {
+  margin-top: 2px;
+  accent-color: var(--warna-utama);
+}
+
+.diagnostik-lipat {
+  padding: 10px 12px;
+  border: 1px solid var(--warna-garis);
+  border-radius: var(--radius-kecil);
+  background: #fbfcff;
+}
+
+.diagnostik-lipat > summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--warna-utama-gelap);
+}
+
+.diagnostik-lipat__isi {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+@media (max-width: 720px) {
+  .ringkasan-atas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .ringkasan-atas {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ---------- Footer ---------- */
 .app-footer {
   max-width: var(--lebar-maksimal);

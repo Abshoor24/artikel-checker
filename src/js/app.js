@@ -1,7 +1,7 @@
 /*
  * app.js
- * Penghubung utama. Tahap 3: parse artikel, ukur baris visual (desktop & HP),
- * lalu tampilkan hasil dan pratinjau. Mengukur ulang saat pengaturan berubah.
+ * Penghubung utama. Tahap 4: parse artikel, ukur baris visual, jalankan
+ * semua aturan baku, lalu tampilkan hasil dan pratinjau.
  */
 window.AC = window.AC || {};
 
@@ -9,7 +9,17 @@ window.AC = window.AC || {};
   "use strict";
 
   var artikelTerakhir = null;
+  var metaTerakhir = null;
   var timerUkur = null;
+
+  function hitungStatus(hasilAturan) {
+    var hitung = { lulus: 0, gagal: 0, peringatan: 0, lewati: 0 };
+    for (var i = 0; i < hasilAturan.length; i++) {
+      var s = hasilAturan[i].status;
+      hitung[hitung[s] === undefined ? "lewati" : s]++;
+    }
+    return hitung;
+  }
 
   function ukurDanTampilkan() {
     if (!artikelTerakhir) {
@@ -17,16 +27,17 @@ window.AC = window.AC || {};
     }
     AC.ukurSemuaAsync(artikelTerakhir, AC.config)
       .then(function (hasil) {
-        AC.ui.tampilkanHasil(artikelTerakhir, hasil);
-        console.log("[Artikel Checker] Diagnostik Tahap 3:", {
+        var hasilAturan = AC.runAllRules(artikelTerakhir, metaTerakhir || {}, AC.config, hasil);
+        AC.ui.tampilkanHasil(artikelTerakhir, hasil, hasilAturan);
+        console.log("[Artikel Checker] Hasil Tahap 4:", {
           lebarDesktop: hasil.lebarDesktop,
           lebarHP: hasil.lebarHP,
-          ringkasan: hasil.ringkasan
+          aturan: hitungStatus(hasilAturan)
         });
       })
       .catch(function (e) {
-        console.error("[Artikel Checker] Gagal mengukur baris:", e);
-        AC.ui.tampilkanPesan("Terjadi kesalahan saat mengukur baris: " + e.message);
+        console.error("[Artikel Checker] Gagal memeriksa artikel:", e);
+        AC.ui.tampilkanPesan("Terjadi kesalahan saat memeriksa artikel: " + e.message);
       });
   }
 
@@ -36,6 +47,7 @@ window.AC = window.AC || {};
 
     if (!input.teks || !input.teks.trim()) {
       artikelTerakhir = null;
+      metaTerakhir = null;
       AC.ui.tampilkanPesan("Artikel masih kosong. Tempel teks dari tab Text WordPress terlebih dahulu.");
       return;
     }
@@ -46,10 +58,12 @@ window.AC = window.AC || {};
         timerUkur = null;
       }
       artikelTerakhir = AC.parseArtikel(input.teks, input.modeInput);
+      metaTerakhir = input.metadata;
       ukurDanTampilkan();
     } catch (e) {
       console.error("[Artikel Checker] Gagal membaca artikel:", e);
       artikelTerakhir = null;
+      metaTerakhir = null;
       AC.ui.tampilkanPesan("Terjadi kesalahan saat membaca artikel: " + e.message);
     }
   }
@@ -87,7 +101,7 @@ window.AC = window.AC || {};
       AC.ui.onPengaturanBerubah(saatPengaturanBerubah);
     }
 
-    console.log("[Artikel Checker] Siap. Tahap 3: pengukuran baris visual.");
+    console.log("[Artikel Checker] Siap. Tahap 4: aturan baku S01-S13 dan R01-R07.");
   }
 
   if (document.readyState === "loading") {

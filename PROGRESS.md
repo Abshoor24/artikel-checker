@@ -9,7 +9,7 @@
 | 1 | Kerangka aplikasi dan antarmuka | ✅ | 2026-12-12 | `feat(tahap-1)` |
 | 2 | wpautop dan parser struktur artikel | ✅ | 2026-12-12 | `feat(tahap-2)` |
 | 3 | Pengukuran baris visual | ✅ | 2026-12-13 | `feat(tahap-3)` |
-| 4 | Aturan baku (S01-S13 + R01-R07) | ⬜ | | |
+| 4 | Aturan baku (S01-S13 + R01-R07) | ✅ | 2026-12-13 | `feat(tahap-4)` |
 | 5 | Aturan tambahan per artikel | ⬜ | | |
 | 6 | Cek ukuran gambar, laporan, riwayat | ⬜ | | |
 | 7 | Pengujian, panduan, rilis | ⬜ | | |
@@ -43,6 +43,13 @@
 - UI: ringkasan 4 kartu (pendek/panjang × desktop/HP), tabel diagnostik per paragraf (no, heading induk, 50 karakter, baris desktop/HP, baris efektif, status), dan nomor paragraf bermasalah bisa diklik untuk menggulir pratinjau.
 - Pratinjau: lebar tetap sesuai `AC.config` (desktop/HP bisa ditukar tombol), DOM disanitasi (buang script/style dan atribut `on*`/`javascript:`), tiap paragraf diberi `data-p`, paragraf bermasalah diberi label "P12: 1 baris (min 2)" + sorotan; perubahan pengaturan mengukur ulang otomatis (debounce 300ms).
 - Keputusan: paragraf kosong dilewati; lebar pratinjau dibuat tetap (bukan `max-width`) agar sama dengan kontainer pengukur; `lineMeasure` menerima kunci `lebarKolom` maupun `lebarDesktop`/`lebarHP`. Terverifikasi: Node syntax 22 file, Edge headless pengukuran (pendek 1 baris; panjang 6,52 baris efektif di 700px dan 14 baris di 340px) dan 27 pemeriksaan UI semuanya lulus.
+
+### Tahap 4 - Aturan baku S01-S13 dan R01-R07 (2026-12-13)
+- `rules/index.js`: utilitas bersama (`AC.aturanUtil`: normalisasi heading, pola config, URL/host, daftar tag/kategori, peta bagian/induk, pencocokan heading, posisi relatif, link di bawah Video) dan `AC.runAllRules` yang menangkap error per aturan (aturan error menjadi `peringatan`, aturan lain tetap jalan).
+- 13 file aturan `s01`-`s13` + `revisi-baku.js` (R01-R07) dengan pesan lokasi dan saran Bahasa Indonesia; batas angka diambil dari `AC.config` (termasuk `minParagrafHeading`, `maksParagrafHeading`, `polaHeading.faq` yang baru ditambahkan).
+- UI hasil: banner "Siap terbit"/"Belum siap, N masalah", 4 kartu hitung, kartu aturan (GAGAL di atas, kartu GAGAL terbuka otomatis, detail + tombol gulir paragraf), checklist manual S06/S12, dan tabel diagnostik baris lama dilipat di bagian "Diagnostik".
+- `app.js` menyimpan metadata terakhir, menjalankan `AC.runAllRules` setelah `AC.ukurSemuaAsync`, dan menjalankan ulang aturan saat pengaturan berubah; `style.css` menambah gaya banner, kartu aturan, checklist, dan lipatan diagnostik.
+- Keputusan: gambar CTA yang berada di bawah H3 ditandai S13 sebagai `peringatan` (bukan gagal) agar CTA tetap bisa lolos; S04 tetap `peringatan` saat masalah hanya muncul di lebar HP (desktop penentu LULUS/GAGAL). Terverifikasi: syntax semua JS, 29 uji aturan Edge (20 ID, status, skenario rusak, isolasi error), 27 uji UI Edge, serta regresi wpautop 17/17, parser 32/32, dan pengukuran baris.
 
 ## Catatan Perbaikan (bug)
 <!-- Format: tanggal | tahap | gejala | akar masalah | perbaikan | commit -->

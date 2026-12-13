@@ -25,6 +25,10 @@ window.AC = window.AC || {};
     minBaris: 2,    // minimal baris efektif per paragraf
     maksBaris: 3.5, // maksimal baris efektif per paragraf
 
+    // --- S02: jumlah paragraf di bawah tiap H2/H3 ---
+    minParagrafHeading: 2,
+    maksParagrafHeading: 3,
+
     // --- Jumlah kata (S01) ---
     jumlahKata: {
       min: 1200,
@@ -36,7 +40,8 @@ window.AC = window.AC || {};
     polaHeading: {
       kesimpulan: "Kesimpulan",
       rekomendasi: "Rekomendasi",
-      video: "Video"
+      video: "Video",
+      faq: "FAQ"
     },
 
     // --- Domain dan tautan ---
