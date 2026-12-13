@@ -4,10 +4,16 @@
  * Lebar dan font diambil dari CSS variables yang diatur ui.js (panel Pengaturan).
  */
 
+/* Pembungkus: jika kolom panel lebih sempit dari lebar artikel, munculkan geser horizontal. */
+.pratinjau-wadah {
+  overflow-x: auto;
+  padding: 4px 2px 8px;
+}
+
 .pratinjau-artikel {
-  width: 100%;
-  max-width: var(--lebar-artikel-desktop);
-  margin: 0 auto;
+  width: var(--lebar-artikel-desktop);
+  max-width: none;
+  margin: 0;
   font-family: var(--font-artikel);
   font-size: var(--ukuran-font-artikel);
   line-height: var(--line-height-artikel);
@@ -92,5 +98,28 @@
 
 /* Tampilan pratinjau ukuran HP (dipakai Tahap 3) */
 .pratinjau-artikel--hp {
-  max-width: var(--lebar-artikel-hp);
+  width: var(--lebar-artikel-hp);
+}
+
+/* Paragraf bermasalah: garis tepi tanpa mengubah lebar teks. */
+.pratinjau-artikel p.paragraf--masalah {
+  background: #fff5f5;
+  box-shadow: inset 3px 0 0 #d13b3b;
+}
+
+/* Sorotan sementara saat diklik dari tabel hasil. */
+.pratinjau-artikel p.paragraf--sorot {
+  outline: 2px solid #1b6ef3;
+  outline-offset: 3px;
+}
+
+/* Label kecil di atas paragraf bermasalah, mis. "P12: 1 baris (min 2)". */
+.label-masalah {
+  display: block;
+  margin: 0.55em 0 -0.25em;
+  font-family: system-ui, Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 700;
+  color: #d13b3b;
 }

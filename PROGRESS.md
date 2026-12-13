@@ -8,7 +8,7 @@
 | 0 | Setup repository dan struktur awal | ✅ | 2026-12-12 | `68253c4` |
 | 1 | Kerangka aplikasi dan antarmuka | ✅ | 2026-12-12 | `feat(tahap-1)` |
 | 2 | wpautop dan parser struktur artikel | ✅ | 2026-12-12 | `feat(tahap-2)` |
-| 3 | Pengukuran baris visual | ⬜ | | |
+| 3 | Pengukuran baris visual | ✅ | 2026-12-13 | `feat(tahap-3)` |
 | 4 | Aturan baku (S01-S13 + R01-R07) | ⬜ | | |
 | 5 | Aturan tambahan per artikel | ⬜ | | |
 | 6 | Cek ukuran gambar, laporan, riwayat | ⬜ | | |
@@ -36,6 +36,13 @@
 - UI sementara: tombol "Periksa Artikel" menampilkan tabel diagnostik (mode, kata, paragraf, gambar, link, heading per level), daftar heading berindentasi, dan kotak lipat "Lihat HTML hasil wpautop".
 - Keputusan: mode "HTML siap pakai" melewati wpautop (hanya konversi caption) agar `<p>` yang sudah ada tidak dibungkus ganda; mode "Teks WordPress"/otomatis tetap memakai wpautop.
 - Uji terverifikasi: Node untuk wpautop/deteksiMode; Edge headless untuk parseArtikel, hitungKata, dan integrasi tombol. Belum teruji: tampilan visual CSS, artikel WordPress nyata yang sangat kompleks, dan performa pada artikel sangat panjang.
+
+### Tahap 3 - Pengukuran baris visual (2026-12-13)
+- `lineMeasure.js`: `AC.ukurBaris` menyalin `innerHTML` paragraf ke kontainer tersembunyi (content-box, tanpa padding), mengukur dengan `Range.getClientRects()`, mengelompokkan kotak per `top` (toleransi 2px), lalu menghitung `fill` dan `barisEfektif`; `AC.ukurSemua` mengukur dua lebar (desktop & HP) sekaligus dan membersihkan kontainer; `AC.ukurSemuaAsync` menunggu `document.fonts.ready`.
+- `AC.nilaiBaris`: `n < minBaris` → terlalu pendek, `barisEfektif > maksBaris` → terlalu panjang, selain itu ok; paragraf `dalamBlokKhusus` dan paragraf tanpa teks dilewati.
+- UI: ringkasan 4 kartu (pendek/panjang × desktop/HP), tabel diagnostik per paragraf (no, heading induk, 50 karakter, baris desktop/HP, baris efektif, status), dan nomor paragraf bermasalah bisa diklik untuk menggulir pratinjau.
+- Pratinjau: lebar tetap sesuai `AC.config` (desktop/HP bisa ditukar tombol), DOM disanitasi (buang script/style dan atribut `on*`/`javascript:`), tiap paragraf diberi `data-p`, paragraf bermasalah diberi label "P12: 1 baris (min 2)" + sorotan; perubahan pengaturan mengukur ulang otomatis (debounce 300ms).
+- Keputusan: paragraf kosong dilewati; lebar pratinjau dibuat tetap (bukan `max-width`) agar sama dengan kontainer pengukur; `lineMeasure` menerima kunci `lebarKolom` maupun `lebarDesktop`/`lebarHP`. Terverifikasi: Node syntax 22 file, Edge headless pengukuran (pendek 1 baris; panjang 6,52 baris efektif di 700px dan 14 baris di 340px) dan 27 pemeriksaan UI semuanya lulus.
 
 ## Catatan Perbaikan (bug)
 <!-- Format: tanggal | tahap | gejala | akar masalah | perbaikan | commit -->

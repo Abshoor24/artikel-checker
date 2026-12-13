@@ -12,6 +12,11 @@ window.AC = window.AC || {};
   // Simpan referensi elemen setelah init().
   var el = {};
 
+  // Keadaan pratinjau dan pendengar perubahan pengaturan (Tahap 3).
+  var pratinjauLebar = "desktop";
+  var hasilBarisTerakhir = null;
+  var pendengarPengaturan = [];
+
   function $(id) {
     return document.getElementById(id);
   }
@@ -47,6 +52,8 @@ window.AC = window.AC || {};
 
     el.isiHasil = $("isi-hasil");
     el.isiPratinjau = $("isi-pratinjau");
+    el.btnLebarPratinjau = $("btn-lebar-pratinjau");
+    el.labelLebarPratinjau = $("label-lebar-pratinjau");
   }
 
   // ---------- Pengaturan ----------
@@ -131,6 +138,7 @@ window.AC = window.AC || {};
 
     terapkanVariabelCss();
     simpanPengaturan();
+    beritahuPerubahanPengaturan();
   }
 
   function terapkanVariabelCss() {
@@ -140,6 +148,8 @@ window.AC = window.AC || {};
     akar.setProperty("--font-artikel", AC.config.fontArtikel.keluarga);
     akar.setProperty("--ukuran-font-artikel", AC.config.fontArtikel.ukuran + "px");
     akar.setProperty("--line-height-artikel", String(AC.config.fontArtikel.lineHeight));
+
+    perbaruiLabelPratinjau();
   }
 
   function kembalikanDefault() {
@@ -152,6 +162,7 @@ window.AC = window.AC || {};
     terapkanPengaturanKeForm();
     terapkanVariabelCss();
     simpanPengaturan();
+    beritahuPerubahanPengaturan();
   }
 
   function pasangPendengarPengaturan() {
@@ -270,53 +281,264 @@ window.AC = window.AC || {};
     el.isiHasil.textContent = pesan;
   }
 
-  function tampilkanDiagnostik(artikel) {
+  // ---------- Tampilan hasil pengukuran baris (Tahap 3) ----------
+
+  function formatEfektif(nilai) {
+    if (typeof nilai !== "number" || !isFinite(nilai) || nilai <= 0) {
+      return "–";
+    }
+    return nilai.toFixed(1);
+  }
+
+  function labelStatus(status) {
+    if (status === "terlalu-pendek") {
+      return "terlalu pendek";
+    }
+    if (status === "terlalu-panjang") {
+      return "terlalu panjang";
+    }
+    if (status === "lewati") {
+      return "dilewati";
+    }
+    return "ok";
+  }
+
+  function kelasStatus(status) {
+    if (status === "terlalu-pendek" || status === "terlalu-panjang") {
+      return "lencana--gagal";
+    }
+    if (status === "lewati") {
+      return "lencana--lewati";
+    }
+    return "lencana--ok";
+  }
+
+  function lencanaStatus(awalan, status) {
+    return (
+      '<span class="lencana ' + kelasStatus(status) + '">' +
+      esc(awalan + ": " + labelStatus(status)) +
+      "</span>"
+    );
+  }
+
+  function kartuRingkasan(label, jumlah) {
+    var kelas = jumlah > 0 ? "ringkasan-kartu--masalah" : "ringkasan-kartu--aman";
+    return (
+      '<div class="ringkasan-kartu ' + kelas + '">' +
+      '<span class="ringkasan-kartu__label">' + esc(label) + "</span>" +
+      '<span class="ringkasan-kartu__angka">' + esc(jumlah) + "</span>" +
+      "</div>"
+    );
+  }
+
+  function labelMasalah(item) {
+    var min = hasilBarisTerakhir ? hasilBarisTerakhir.minBaris : AC.config.minBaris;
+    var maks = hasilBarisTerakhir ? hasilBarisTerakhir.maksBaris : AC.config.maksBaris;
+    var bagian = [];
+
+    if (item.desktop) {
+      if (item.desktop.status === "terlalu-pendek") {
+        bagian.push(item.desktop.n + " baris (min " + min + ")");
+      } else if (item.desktop.status === "terlalu-panjang") {
+        bagian.push(formatEfektif(item.desktop.barisEfektif) + " baris (maks " + maks + ")");
+      }
+    }
+    if (item.hp) {
+      if (item.hp.status === "terlalu-pendek") {
+        bagian.push("HP " + item.hp.n + " baris (min " + min + ")");
+      } else if (item.hp.status === "terlalu-panjang") {
+        bagian.push("HP " + formatEfektif(item.hp.barisEfektif) + " baris (maks " + maks + ")");
+      }
+    }
+    return bagian.join("; ");
+  }
+
+  function sanitasiPratinjau(root) {
+    var buang = root.querySelectorAll("script,style,noscript,template,link,meta");
+    for (var i = 0; i < buang.length; i++) {
+      if (buang[i].parentNode) {
+        buang[i].parentNode.removeChild(buang[i]);
+      }
+    }
+
+    var semua = root.querySelectorAll("*");
+    for (var j = 0; j < semua.length; j++) {
+      var elemen = semua[j];
+      var atribut = elemen.attributes;
+      for (var a = atribut.length - 1; a >= 0; a--) {
+        var nama = atribut[a].name.toLowerCase();
+        var nilai = atribut[a].value || "";
+        if (nama.indexOf("on") === 0) {
+          elemen.removeAttribute(atribut[a].name);
+          continue;
+        }
+        if ((nama === "href" || nama === "src" || nama === "xlink:href") && /^\s*javascript:/i.test(nilai)) {
+          elemen.removeAttribute(atribut[a].name);
+        }
+      }
+    }
+  }
+
+  function perbaruiLabelPratinjau() {
+    if (el.labelLebarPratinjau) {
+      var lebar = pratinjauLebar === "hp" ? AC.config.lebarKolom.hp : AC.config.lebarKolom.desktop;
+      var nama = pratinjauLebar === "hp" ? "HP" : "desktop";
+      el.labelLebarPratinjau.textContent = "Lebar " + nama + " (" + lebar + " px)";
+    }
+    if (el.btnLebarPratinjau) {
+      el.btnLebarPratinjau.textContent =
+        pratinjauLebar === "hp" ? "Lihat lebar desktop" : "Lihat lebar HP";
+    }
+  }
+
+  function tampilkanPratinjau(artikel, hasilBaris) {
+    if (!el.isiPratinjau) {
+      return;
+    }
+    hasilBarisTerakhir = hasilBaris;
+
+    // Salin DOM hasil parse lalu bersihkan agar aman ditampilkan.
+    var klon = artikel.dom.cloneNode(true);
+    sanitasiPratinjau(klon);
+
+    // Tandai tiap <p> dengan indeks paragraf dari parser (urutan dokumen sama).
+    var daftarP = klon.querySelectorAll("p");
+    for (var i = 0; i < daftarP.length && i < artikel.paragraf.length; i++) {
+      daftarP[i].setAttribute("data-p", String(artikel.paragraf[i].indeks));
+    }
+
+    var peta = {};
+    var daftarHasil = hasilBaris.paragraf || [];
+    for (var j = 0; j < daftarHasil.length; j++) {
+      peta[daftarHasil[j].indeks] = daftarHasil[j];
+    }
+
+    var wadah = document.createElement("div");
+    wadah.className = "pratinjau-wadah";
+
+    var div = document.createElement("div");
+    div.className = "pratinjau-artikel" + (pratinjauLebar === "hp" ? " pratinjau-artikel--hp" : "");
+    div.innerHTML = klon.innerHTML;
+
+    // Tandai paragraf bermasalah dan sisipkan label kecil di atasnya.
+    var parasPratinjau = div.querySelectorAll("p[data-p]");
+    for (var k = 0; k < parasPratinjau.length; k++) {
+      var pEl = parasPratinjau[k];
+      var indeks = parseInt(pEl.getAttribute("data-p"), 10);
+      var item = peta[indeks];
+      if (!item || !item.masalah) {
+        continue;
+      }
+      pEl.classList.add("paragraf--masalah");
+      var label = document.createElement("span");
+      label.className = "label-masalah";
+      label.textContent = "P" + indeks + ": " + labelMasalah(item);
+      if (pEl.parentNode) {
+        pEl.parentNode.insertBefore(label, pEl);
+      }
+    }
+
+    wadah.appendChild(div);
+    el.isiPratinjau.className = "";
+    el.isiPratinjau.innerHTML = "";
+    el.isiPratinjau.appendChild(wadah);
+
+    if (el.btnLebarPratinjau) {
+      el.btnLebarPratinjau.disabled = false;
+    }
+    perbaruiLabelPratinjau();
+  }
+
+  function gulirKeParagraf(indeks) {
+    if (!el.isiPratinjau) {
+      return;
+    }
+    var target = el.isiPratinjau.querySelector('[data-p="' + indeks + '"]');
+    if (!target) {
+      return;
+    }
+    if (typeof target.scrollIntoView === "function") {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    target.classList.add("paragraf--sorot");
+    window.setTimeout(function () {
+      target.classList.remove("paragraf--sorot");
+    }, 1600);
+  }
+
+  function tampilkanHasil(artikel, hasilBaris) {
     if (!el.isiHasil) {
       return;
     }
 
     var jumlahKata = AC.hitungKata(artikel);
-    var hitungLevel = {};
-    for (var i = 0; i < artikel.heading.length; i++) {
-      var lv = artikel.heading[i].level;
-      hitungLevel[lv] = (hitungLevel[lv] || 0) + 1;
-    }
-
     var labelMode = artikel.mode === "wordpress-text"
       ? "Teks WordPress (wpautop)"
       : "HTML siap pakai";
+    var ring = hasilBaris.ringkasan || {
+      desktop: { terlaluPendek: 0, terlaluPanjang: 0 },
+      hp: { terlaluPendek: 0, terlaluPanjang: 0 }
+    };
 
-    var html = '<div class="diagnostik">';
-    html += '<p class="diagnostik__catatan">Hasil sementara Tahap 2: baru membaca struktur, belum menjalankan aturan.</p>';
-    html += '<table class="diagnostik__tabel"><tbody>';
-    html += "<tr><th>Mode input</th><td>" + esc(labelMode) + "</td></tr>";
-    html += "<tr><th>Jumlah kata</th><td>" + esc(jumlahKata) + "</td></tr>";
-    html += "<tr><th>Jumlah paragraf</th><td>" + esc(artikel.paragraf.length) + "</td></tr>";
-    html += "<tr><th>Jumlah gambar</th><td>" + esc(artikel.gambar.length) + "</td></tr>";
-    html += "<tr><th>Jumlah link</th><td>" + esc(artikel.link.length) + "</td></tr>";
-    for (var level = 1; level <= 6; level++) {
-      html += "<tr><th>Heading H" + level + "</th><td>" + esc(hitungLevel[level] || 0) + "</td></tr>";
-    }
-    html += "</tbody></table>";
+    var html = '<div class="hasil-baris">';
+    html +=
+      '<p class="diagnostik__catatan">Mode: ' + esc(labelMode) +
+      " · " + esc(jumlahKata) + " kata · " + esc(artikel.paragraf.length) +
+      " paragraf · " + esc(artikel.gambar.length) + " gambar · " +
+      esc(artikel.link.length) + " tautan</p>";
+    html +=
+      '<p class="diagnostik__catatan">Pengukuran: desktop ' + esc(hasilBaris.lebarDesktop) +
+      " px, HP " + esc(hasilBaris.lebarHP) + " px. Ambang: min " +
+      esc(hasilBaris.minBaris) + " baris, maks " + esc(hasilBaris.maksBaris) +
+      " baris efektif.</p>";
 
-    html += '<h3 class="diagnostik__subjudul">Daftar heading</h3>';
-    if (artikel.heading.length) {
-      html += '<div class="diagnostik__heading">';
-      for (var j = 0; j < artikel.heading.length; j++) {
-        var h = artikel.heading[j];
-        var menjorok = (h.level - 1) * 16;
-        var nomor = h.noUrut !== null ? h.noUrut + ". " : "";
-        html +=
-          '<div class="diagnostik__heading-baris" style="padding-left:' + menjorok + 'px">' +
-          '<span class="diagnostik__label">H' + h.level + "</span> " +
-          esc(nomor + h.teks) +
-          "</div>";
-      }
-      html += "</div>";
+    html += '<div class="ringkasan-baris">';
+    html += kartuRingkasan("Terlalu pendek · desktop", ring.desktop.terlaluPendek);
+    html += kartuRingkasan("Terlalu panjang · desktop", ring.desktop.terlaluPanjang);
+    html += kartuRingkasan("Terlalu pendek · HP", ring.hp.terlaluPendek);
+    html += kartuRingkasan("Terlalu panjang · HP", ring.hp.terlaluPanjang);
+    html += "</div>";
+
+    html += '<h3 class="diagnostik__subjudul">Diagnostik baris per paragraf</h3>';
+    html += '<div class="tabel-baris__wadah"><table class="tabel-baris"><thead><tr>';
+    html += "<th>No</th><th>Heading induk</th><th>50 karakter pertama</th>";
+    html += "<th>Baris desktop</th><th>Baris HP</th><th>Baris efektif (D / H)</th><th>Status</th>";
+    html += "</tr></thead><tbody>";
+
+    var paras = hasilBaris.paragraf || [];
+    if (!paras.length) {
+      html += '<tr><td colspan="7" class="tabel-baris__kosong">Tidak ada paragraf.</td></tr>';
     } else {
-      html += '<p class="diagnostik__kosong">Tidak ada heading.</p>';
+      for (var i = 0; i < paras.length; i++) {
+        var it = paras[i];
+        var nomor = it.masalah
+          ? '<button type="button" class="tautan-paragraf" data-gulir-p="' + it.indeks +
+            '" title="Gulir ke paragraf">P' + it.indeks + "</button>"
+          : "P" + esc(it.indeks);
+        var heading = it.headingInduk && it.headingInduk.teks ? it.headingInduk.teks : "Opening";
+        var cuplikan = it.cuplikan || "";
+        if ((it.teks || "").length > 50) {
+          cuplikan += "…";
+        }
+        var statusSel =
+          lencanaStatus("D", it.desktop && it.desktop.status) +
+          lencanaStatus("H", it.hp && it.hp.status);
+
+        html += '<tr class="' + (it.masalah ? "baris--masalah" : "") + '">';
+        html += '<td class="tabel-baris__no">' + nomor + "</td>";
+        html += "<td>" + esc(heading) + "</td>";
+        html += '<td class="tabel-baris__cuplikan">' + esc(cuplikan || "—") + "</td>";
+        html += '<td class="angka">' + esc(it.desktop ? it.desktop.n : "–") + "</td>";
+        html += '<td class="angka">' + esc(it.hp ? it.hp.n : "–") + "</td>";
+        html +=
+          '<td class="angka">' + esc(formatEfektif(it.desktop && it.desktop.barisEfektif)) +
+          " / " + esc(formatEfektif(it.hp && it.hp.barisEfektif)) + "</td>";
+        html += '<td class="tabel-baris__status">' + statusSel + "</td>";
+        html += "</tr>";
+      }
     }
 
+    html += "</tbody></table></div>";
     html +=
       '<details class="diagnostik__dokumen">' +
       "<summary>Lihat HTML hasil wpautop</summary>" +
@@ -331,6 +553,63 @@ window.AC = window.AC || {};
     if (kode) {
       kode.textContent = artikel.htmlAkhir;
     }
+
+    tampilkanPratinjau(artikel, hasilBaris);
+  }
+
+  // ---------- Pendengar perubahan pengaturan ----------
+
+  function beritahuPerubahanPengaturan() {
+    for (var i = 0; i < pendengarPengaturan.length; i++) {
+      try {
+        pendengarPengaturan[i]();
+      } catch (e) {
+        console.warn("[Artikel Checker] Pendengar pengaturan gagal:", e);
+      }
+    }
+  }
+
+  function onPengaturanBerubah(fn) {
+    if (typeof fn === "function") {
+      pendengarPengaturan.push(fn);
+    }
+  }
+
+  function pasangTogglePratinjau() {
+    if (!el.btnLebarPratinjau) {
+      return;
+    }
+    el.btnLebarPratinjau.addEventListener("click", function () {
+      pratinjauLebar = pratinjauLebar === "hp" ? "desktop" : "hp";
+      var div = el.isiPratinjau
+        ? el.isiPratinjau.querySelector(".pratinjau-artikel")
+        : null;
+      if (div) {
+        if (pratinjauLebar === "hp") {
+          div.classList.add("pratinjau-artikel--hp");
+        } else {
+          div.classList.remove("pratinjau-artikel--hp");
+        }
+      }
+      perbaruiLabelPratinjau();
+    });
+  }
+
+  function pasangKlikHasil() {
+    if (!el.isiHasil) {
+      return;
+    }
+    el.isiHasil.addEventListener("click", function (e) {
+      var target = e.target;
+      var pemicu = target && target.closest ? target.closest("[data-gulir-p]") : null;
+      if (!pemicu) {
+        return;
+      }
+      var indeks = parseInt(pemicu.getAttribute("data-gulir-p"), 10);
+      if (!isNaN(indeks)) {
+        gulirKeParagraf(indeks);
+      }
+    });
   }
 
   // ---------- Inisialisasi ----------
@@ -342,6 +621,8 @@ window.AC = window.AC || {};
     terapkanVariabelCss();
     pasangPendengarPengaturan();
     pasangTogglePengaturan();
+    pasangTogglePratinjau();
+    pasangKlikHasil();
   }
 
   AC.ui = {
@@ -350,6 +631,9 @@ window.AC = window.AC || {};
     kosongkanArtikel: kosongkanArtikel,
     terapkanVariabelCss: terapkanVariabelCss,
     tampilkanPesan: tampilkanPesan,
-    tampilkanDiagnostik: tampilkanDiagnostik
+    tampilkanHasil: tampilkanHasil,
+    tampilkanPratinjau: tampilkanPratinjau,
+    gulirKeParagraf: gulirKeParagraf,
+    onPengaturanBerubah: onPengaturanBerubah
   };
 })();
