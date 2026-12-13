@@ -12,7 +12,7 @@
 | 4 | Aturan baku (S01-S13 + R01-R07) | ✅ | 2026-12-13 | `feat(tahap-4)` |
 | 5 | Aturan tambahan per artikel | ✅ | 2026-12-13 | `feat(tahap-5)` |
 | 6 | Cek ukuran gambar, laporan, riwayat | Selesai | 2026-12-13 | `feat(tahap-6)` |
-| 7 | Pengujian, panduan, rilis | ⬜ | | |
+| 7 | Pengujian, panduan, rilis | ✅ | 2026-12-13 | `feat(tahap-7)` |
 | F2 | (Opsional) REST API + penilaian AI | ⬜ | | |
 
 ## Ringkasan Hasil per Tahap
@@ -64,6 +64,13 @@
 - `AC.gambarUtil` mencocokkan nama file WordPress (abaikan `-300x200`, `-scaled`, dan besar/kecil huruf); S11 kini menandai file >150KB GAGAL dengan nama/ukuran, file belum diunggah PERINGATAN, dan tanpa file DILEWATI. Jumlah gambar di luar 3-5 tetap GAGAL.
 - UI hasil menampilkan tabel gambar (pratinjau, nama, ukuran, status, heading, alt, caption), tautan kompresor, toolbar laporan, riwayat dengan selisih jumlah masalah, tombol "Periksa Ulang", Ctrl+Enter, serta lencana "Sudah diperbaiki"/"Baru".
 - Keputusan: perbandingan memakai hasil pemeriksaan eksplisit terakhir; perubahan pengaturan/revisi/unggah gambar memicu pemeriksaan ulang tanpa menyimpan riwayat. Terverifikasi: syntax 23 file JS, 35 uji Tahap 6 Edge (termasuk unggah 3 file, tabel, laporan, riwayat, diff, Ctrl+Enter), 29 uji aturan, 43 uji UI Tahap 5, 27 uji UI Tahap 4, 29 uji aturan Tahap 5, parser 32/32, dan pengukuran baris. Belum teruji: izin clipboard dan unduhan di semua browser nyata.
+
+### Tahap 7 - Pengujian, panduan, dan rilis (2026-12-13)
+- `tests/README-uji.md`: dokumentasi pemetaan kesalahan `tests/sample-gagal.txt` ke aturan yang harus GAGAL serta metadata uji `tests/sample-lulus.txt`.
+- Audit akurasi & ketahanan: verifikasi penanganan `srcset`/`alt` di `parser.js`, `deteksiMode` di `wpautop.js`, pesan error Bahasa Indonesia di `app.js`, serta versi & tanggal build di footer `index.html`.
+- `PANDUAN.md`: panduan lengkap untuk non-programmer (cara buka lokal/Netlify Drop/GitHub Pages, ambil teks WordPress, isi metadata/gambar/revisi, baca hasil, kalibrasi pengukuran baris dengan Inspect, dan FAQ).
+- Terverifikasi: `node --check` pada seluruh 23 file `.js` di `src/js/` lulus tanpa error.
+- Belum teruji di sesi ini: uji visual browser langsung pada `sample-lulus.txt` dan `sample-gagal.txt`, serta uji responsif HP/lintas browser (Chrome, Edge, Firefox).
 
 ## Catatan Perbaikan (bug)
 <!-- Format: tanggal | tahap | gejala | akar masalah | perbaikan | commit -->
